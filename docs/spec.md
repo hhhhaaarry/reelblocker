@@ -219,7 +219,7 @@ Todo está pendiente en la nueva arquitectura; el agente actualiza el estado al 
 | R5 Feed solo de cuentas seguidas | 1 | Hecho (2 dic 2026, Harry en la variante debug: sin anuncios ni «Seguir»; tras «Estás al día» no queda nada y, quieto 20 s, no se cargan más publicaciones) | Pendiente |
 | R6 Explorar sin cuadrícula | 1 | Hecho (2 dic 2026, Harry en la variante debug: sin cuadrícula; la búsqueda muestra resultados y abre perfiles) | Pendiente |
 | R8 Mensajes | 1 | Hecho (2 dic 2026, Harry con v0.1.0-beta.3: se leen y envían mensajes; un Reel recibido se abre sin pasar a Reels de otras cuentas) | Pendiente |
-| R9 Navegación nativa | 1 | Hecho (atrás y enlaces externos desde la fase 0; pull-to-refresh verificado por Harry el 2 dic 2026; pantalla completa implementada y sin verificar por decisión de Harry, §9) | Pendiente |
+| R9 Navegación nativa | 1 | Hecho (atrás y enlaces externos desde la fase 0; pull-to-refresh verificado por Harry el 2 dic 2026; pantalla completa no aplica: la web no la ofrece, §9) | Pendiente |
 | R13 Modo diagnóstico y R14 aspecto | 1 | Hecho (R13: eventos en `adb logcat -s ReelBlocker`, verificado el 2 dic 2026. R14: Harry revisó con v0.1.0-beta.3 la línea de las publicaciones ocultas, el texto de Explorar, el de fin del feed y el de mensajes, sin huecos ni solapes) | Pendiente |
 | Fase 1: una semana de uso sin fugas (criterio de §5) | 1 | En curso (del 2 al 9 dic 2026, con v0.1.0-beta.3; Harry avisa si ve contenido que debería estar oculto) | Pendiente |
 | R10 Ajustes por regla | 2 | Pendiente | Pendiente |
@@ -323,7 +323,9 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 | (Fase 1) Pull-to-refresh solo en la home (`/`) y solo con la página arriba del todo | En otras pantallas el gesto de deslizar es de Instagram (Stories, mensajes) |
 | (Fase 1) Tests de `shared/` con Chromium (playwright-core) sobre capturas anonimizadas; WebKit se añadirá en la fase 3 | Es el motor del WebView de Android; las capturas no contienen contenido del usuario (N2) |
 | (Fase 1, 2 dic 2026, decisión de Harry) Icono: marco cuadrado redondeado blanco con una barra diagonal sobre fondo negro, con versión monocroma para los iconos temáticos | Diseño de Harry. Una primera versión con el glifo de cámara de Instagram y su degradado se descartó por la regla de no usar marcas de Meta; la definitiva quita el objetivo y el punto y queda como forma genérica |
-| (Fase 1, 2 dic 2026, decisión de Harry) R9: el vídeo a pantalla completa no se verifica en el móvil | Está implementado (`onShowCustomView`), pero Harry decide no probarlo; en la web de Instagram no es habitual encontrar vídeos con ese botón. Si alguna vez falla, se trata como un fallo de R9 |
+| (Fase 1, 2 dic 2026, observado por Harry) R9: la web de Instagram no ofrece pantalla completa en ningún vídeo, así que esa parte del criterio no aplica | El soporte (`onShowCustomView`) queda implementado por si Instagram lo añade; si entonces falla, se trata como un fallo de R9 |
+| (2 dic 2026, decisión de Harry) Se empieza la fase 2 antes de terminar la semana de uso de la fase 1, que sigue en paralelo hasta el 9 dic | Todos los demás criterios de la fase 1 se cumplen. Una fuga detectada esa semana se corrige con prioridad sobre la fase 2 |
+| (2 dic 2026, decisión de Harry) Se publica `v0.1.0` estable (mismo código que v0.1.0-beta.3) y se comparte con un grupo pequeño de amigos | Con solo betas, el enlace «última versión» de GitHub no funciona y Obtainium exige activar las versiones preliminares. Los amigos reciben solo estables; Harry, también las betas. La guía de instalación está en el README (APK directo u Obtainium) |
 
 **Preguntas abiertas** (el agente no las resuelve por su cuenta):
 

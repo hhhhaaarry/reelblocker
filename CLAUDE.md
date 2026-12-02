@@ -8,7 +8,9 @@ App Android/iOS que muestra Instagram web en un WebView propio y oculta los meca
 
 ## Fase activa
 
-**Fase 1** (motor de reglas completo, §5). La preparación y la fase 0 se cerraron el 2 dic 2026. Siguiente: fase 2. No adelantes tareas de fases posteriores.
+**Fase 2** (app completa en Android, §5), empezada el 2 dic 2026 por decisión de Harry. La fase 1 tiene todos sus criterios cumplidos salvo la semana de uso sin fugas, que sigue en paralelo hasta el 9 dic: una fuga se corrige antes que cualquier tarea de la fase 2. No adelantes tareas de la fase 3.
+
+Los amigos de Harry usan las versiones **estables** (`vX.Y.Z`); las betas son solo para Harry. Guía de instalación para ellos: `README.md`.
 
 ## Restricciones (resumen de §2; en caso de duda, manda la spec)
 
