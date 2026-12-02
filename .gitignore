@@ -1,0 +1,30 @@
+# Firma: el keystore y sus contraseñas nunca entran en el repositorio (spec §10)
+*.jks
+*.keystore
+*.p12
+keystore.properties
+.env*
+
+# Android / Gradle
+android/local.properties
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/captures/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+
+# Xcode (fase 3)
+ios/**/xcuserdata/
+ios/**/DerivedData/
+
+# macOS
+.DS_Store
+
+# Claude Code: ajustes personales de cada máquina
+.claude/settings.local.json

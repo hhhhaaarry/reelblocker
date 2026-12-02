@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reelblocker/config.schema.json",
+  "title": "ReelBlocker config",
+  "description": "Contrato de la configuración que el envoltorio pasa a rules.js (reglas activas, modo diagnóstico). Se define en la fase 1.",
+  "type": "object"
+}
