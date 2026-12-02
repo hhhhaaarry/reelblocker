@@ -269,7 +269,16 @@ Con decenas de usuarios, el cuello de botella es instalar sin tiendas oficiales.
 5. Verificación de desarrolladores (global en 2027): la cuenta gratuita de distribución limitada solo cubre 20 dispositivos, así que con más usuarios hará falta verificarse como desarrollador con identidad real. Sin registrar, los usuarios tendrían que usar el "flujo avanzado" de instalación.
 6. A medio plazo, F-Droid si el código es abierto (puede exigir una etiqueta de "funcionalidad no libre" por depender de Instagram).
 
-**iOS: según el número de usuarios** (requiere cuenta de desarrollador de Apple, 99 $/año):
+**iOS: sin coste (decisión de Harry, 3 dic 2026).** Cada usuario firma la app con su propio Apple ID gratuito; el proyecto solo publica el `.ipa` en las releases de GitHub y una guía paso a paso:
+
+| Vía | Qué necesita el usuario | Inconveniente |
+|---|---|---|
+| AltStore o SideStore con la «source» del repo (JSON con las versiones, para actualizar desde la app) | Un ordenador (Mac o Windows) y cable la primera vez; con AltStore, el ordenador encendido en la misma wifi para renovar | La firma gratuita caduca cada 7 días y hay que renovarla; hay que activar el modo desarrollador; máximo 3 apps instaladas así |
+| Compilar con Xcode | Un Mac con Xcode y cable | Caduca a los 7 días; pensado para gente técnica del repo |
+
+No se puede instalar en un iPhone ajeno a distancia: con cuentas gratuitas la firma la hace cada usuario en su dispositivo. Para amigos sin ordenador no hay vía gratuita.
+
+**Vías de pago descartadas por ahora** (cuenta de desarrollador de Apple, 99 $/año). Se reconsideran si las donaciones cubren el coste:
 
 | Vía | Límite | Ventaja | Inconveniente |
 |---|---|---|---|
@@ -277,7 +286,7 @@ Con decenas de usuarios, el cuello de botella es instalar sin tiendas oficiales.
 | TestFlight con enlace público | 10.000 usuarios | Instalación muy sencilla con la app TestFlight | Pasa una revisión beta que podría rechazar la app; cada versión caduca a los 90 días |
 | Distribución web o tiendas alternativas en la UE | Sin límite fijo | Instalación desde la web | Exige requisitos de empresa o depender de un marketplace alternativo, y notarización de Apple; incierto para este proyecto |
 
-Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar TestFlight en paralelo. Si Apple lo rechaza, seguir con Ad Hoc.
+Plan para iOS: AltStore/SideStore con la source del repo como vía principal y la guía de Xcode para la gente técnica. Si algún día se paga la cuenta, enviar a TestFlight y tener Ad Hoc como plan B.
 
 **Confianza y marca:**
 
@@ -334,6 +343,8 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 | (Fase 2, 3 dic 2026) Los ajustes se abren con el atajo «Ajustes» al mantener pulsado el icono de la app (elección de Harry), y el primer arranque lo explica con un dibujo. El atajo es dinámico y la pantalla vive en su propia tarea, sin exportar | Los atajos estáticos exigen el applicationId, que cambia en la variante debug. Con tarea propia, el launcher no cierra el WebView al abrir el atajo; sin exportar, ninguna otra app puede abrir los ajustes |
 | (Fase 2, 3 dic 2026) Quien actualiza desde la fase 1 ve el primer arranque una vez, con Estricto preseleccionado; los ajustes ausentes valen lo que en Estricto | C5: ante la duda, el perfil más restrictivo. Así nadie pierde bloqueos al actualizar |
 | (Fase 2, 3 dic 2026) Hasta que exista R11, relajar una regla en los ajustes es inmediato. Por eso los ajustes solo salen en betas: no habrá estable con ajustes sin la fricción de R11 | R11 es el siguiente paso de la fase 2; los amigos no deben poder desactivar el bloqueo sin espera |
+| (3 dic 2026, decisión de Harry) El proyecto se financia con donaciones voluntarias (GitHub Sponsors, Ko-fi o similar), no con venta | Vender exige tiendas que no admiten la app, aumenta el riesgo legal con Meta y obliga a mantenerla; el código abierto y N1 impiden además comprobar licencias |
+| (3 dic 2026, decisión de Harry) En iOS, distribución gratuita: cada usuario firma con su Apple ID mediante AltStore/SideStore o Xcode | Evita los 99 $/año; a cambio, la instalación exige un ordenador y renovar cada 7 días |
 
 **Preguntas abiertas** (el agente no las resuelve por su cuenta):
 
@@ -343,7 +354,7 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 - [ ] Espera de la fricción: ¿10 minutos por defecto es adecuado?
 - [x] ¿Se publica el código como abierto? Sí: el repositorio es público desde el 2 dic 2026 (ver decisiones). Falta elegir licencia.
 - [ ] Nombre e icono de la app, sin usar marcas de Meta. Icono resuelto el 2 dic 2026 (ver decisiones); falta el nombre.
-- [ ] ¿Cuántos interesados usan iPhone? Decide si basta Ad Hoc (100 dispositivos) o hay que intentar TestFlight desde el principio.
+- [x] ¿Cuántos interesados usan iPhone? Ya no decide la vía: iOS se distribuye gratis con AltStore/SideStore (decisión de Harry, 3 dic 2026).
 - [x] Perfil Equilibrado: ¿R4, R5 y R6 es la combinación adecuada, o debería incluir R3? Incluye R3 (decisión de Harry, 2 dic 2026).
 - [ ] R16: verificar en la fase 2 qué datos trae cada notificación de Instagram para decidir a qué sección abrir (mensajes, comentarios, likes).
 
