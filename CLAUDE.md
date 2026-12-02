@@ -37,7 +37,12 @@ cd android && ./gradlew assembleDebug                                 # compilac
 cd android && ./gradlew assembleRelease -PappVersion=0.0.1-beta.1     # comprueba versionCode/versionName (sale sin firmar en local)
 ```
 
-Tests de `shared/`: aún no existen (llegan en la fase 1). Antes de cada commit: tests de `shared/` (cuando existan) y `./gradlew assembleDebug`.
+```bash
+cd shared/test && npm install && npm test                             # tests de shared/ (Chromium con playwright-core)
+adb logcat -s ReelBlocker                                             # eventos de rules.js en la variante debug (R13)
+```
+
+Antes de cada commit: tests de `shared/` y `./gradlew assembleDebug`.
 
 ## Commits
 

@@ -209,18 +209,18 @@ Todo está pendiente en la nueva arquitectura; el agente actualiza el estado al 
 
 | Elemento | Fase | Android | iOS |
 |---|---|---|---|
-| Repositorio, keystore y flujo de releases con Obtainium | Prep. | Hecho (v0.0.1-beta.1 instalada con Obtainium el 2 dic 2026; la primera actualización se comprueba con la primera beta de la fase 0) | No aplica |
+| Repositorio, keystore y flujo de releases con Obtainium | Prep. | Hecho (v0.0.1-beta.1 instalada con Obtainium el 2 dic 2026; actualización v0.0.2-beta.1 → v0.0.3-beta.1 desde Obtainium sin desinstalar y sin perder la sesión, verificado por Harry el 2 dic 2026) | No aplica |
 | Envoltorio con WebView, sesión persistente | 0 | Hecho (v0.0.2-beta.1: inicio de sesión con usuario y contraseña y sesión tras cerrar la app, verificado por Harry el 2 dic 2026) | Pendiente |
 | R1 Carrusel salvo "Tu historia" | 0 | Hecho (2 dic 2026, verificado por Harry en la variante debug con el mismo rules.css que v0.0.3-beta.1: no parpadea y «Tu historia» responde desde la home y el perfil; límites en docs/selectors.md) | Pendiente |
 | R7 Subir contenido | 0 | Parcial (v0.0.2-beta.1: foto en el feed desde la galería y Story con la cámara, verificado por Harry el 2 dic 2026; falta el Reel y el resto de combinaciones, fase 1) | Pendiente |
 | R2 Story propia | 1 | Pendiente | Pendiente |
-| R3 Stories sin salto de usuario | 1 | Pendiente | Pendiente |
-| R4 Reels sin pestaña ni scroll | 1 | Pendiente | Pendiente |
-| R5 Feed solo de cuentas seguidas | 1 | Pendiente | Pendiente |
-| R6 Explorar sin cuadrícula | 1 | Pendiente | Pendiente |
-| R8 Mensajes | 1 | Pendiente | Pendiente |
-| R9 Navegación nativa | 1 | Pendiente | Pendiente |
-| R13 Modo diagnóstico y R14 aspecto | 1 | Pendiente | Pendiente |
+| R3 Stories sin salto de usuario | 1 | Parcial (rules.js y tests con `pushState`, `replaceState` y destacadas; falta verificar en el móvil) | Pendiente |
+| R4 Reels sin pestaña ni scroll | 1 | Parcial (tests; en el móvil, por CDP el 2 dic 2026: icono oculto y `/reels/` vuelve a la home con evento `blocked`; falta la prueba de Harry) | Pendiente |
+| R5 Feed solo de cuentas seguidas | 1 | Parcial (tests con 3 capturas; en el móvil, por CDP el 2 dic 2026: 2 publicaciones permitidas y 1 anuncio oculto; falta la prueba de Harry y comprobar que no carga sugeridas sin fin tras el aviso) | Pendiente |
+| R6 Explorar sin cuadrícula | 1 | Parcial (tests; falta comprobar en el móvil que la búsqueda muestra resultados) | Pendiente |
+| R8 Mensajes | 1 | Parcial (tests: la bandeja no se toca y un Reel recibido se abre pero no se pasa al siguiente; falta la prueba de Harry) | Pendiente |
+| R9 Navegación nativa | 1 | Parcial (atrás y enlaces externos desde la fase 0; pull-to-refresh en la home y vídeo a pantalla completa implementados, sin verificar) | Pendiente |
+| R13 Modo diagnóstico y R14 aspecto | 1 | Parcial (eventos `blocked`/`diagnostic` en `adb logcat -s ReelBlocker` de la variante debug, verificados el 2 dic 2026; textos discretos de R14 sin revisar a la vista) | Pendiente |
 | R10 Ajustes por regla | 2 | Pendiente | Pendiente |
 | R11 Fricción | 2 | Pendiente | Pendiente |
 | R12 Estadísticas locales | 2 | Pendiente | Pendiente |
@@ -312,6 +312,14 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 | (Fase 0) La variante debug es otra app (`io.github.hhhhaaarry.reelblocker.debug`, «ReelBlocker debug») con depuración remota del WebView; la release nunca la activa | Convive con la release de Obtainium (firmas distintas) y permite observar el DOM real desde el Mac para verificar selectores (§0.6) |
 | (Fase 0, 2 dic 2026) Decisión de viabilidad: se continúa con el WebView | En v0.0.2-beta.1 Harry inició sesión, la sesión sobrevivió a cerrar la app, publicó una foto desde la galería y una Story con la cámara, y la fluidez le pareció aceptable. La fase 0 sigue abierta hasta verificar R1 |
 | (Fase 0, 2 dic 2026) Fase 0 cerrada: los cuatro criterios se cumplen (sesión, R1, R7 con foto y Story, fluidez) | R1 se verificó en «ReelBlocker debug», que usa el mismo rules.css, porque una caída de GitHub Actions retrasó la release v0.0.3-beta.1 |
+| (Fase 1, 2 dic 2026) R5: en la web no existe el enlace «Publicaciones anteriores». Tras el aviso «Estás al día» se ocultan todas las publicaciones y el título «Publicaciones sugeridas», y se añade un texto que lo explica | El criterio de aceptación de §3 describe la app oficial. Todo lo que sigue al aviso es sugerido (observado); ocultarlo todo es la opción más restrictiva |
+| (Fase 1) R5 oculta toda publicación del feed hasta clasificarla como de cuenta seguida, y solo la da por buena con la cabecera cargada (avatar del autor) y si Instagram está en español | C5: si rules.js falla o Instagram cambia, el feed queda vacío en vez de mostrar sugerencias |
+| (Fase 1) R4: pasar de un Reel a otro solo se permite si los dos llevan la misma cuenta en la URL. Un Reel sin cuenta en la URL (`/reel/<id>/`, p. ej. desde mensajes) se abre, pero no se pasa al siguiente. `/reels/audio/…` cuenta como sección Reels | Sin la cuenta no se puede saber si es la misma; ante la duda, se bloquea (C5) |
+| (Fase 1) R3: las destacadas (`/stories/highlights/<id>/`) cuentan como una sola cuenta; de ellas no se puede saltar a las Stories de otra cuenta | La URL de las destacadas no lleva la cuenta; recorrer las de un perfil es intencionado |
+| (Fase 1) Al bloquear en un visor (Stories, Reels) se vuelve a la pantalla desde la que se abrió, retrocediendo todas las entradas del visor, no solo una | Con un solo paso atrás se vuelve a la Story anterior, que puede avanzar sola otra vez a la cuenta siguiente |
+| (Fase 1) Los eventos de rules.js solo llevan regla y motivo (nunca URL, cuenta ni texto) y, hasta la fase 2, solo se registran en el log de la variante debug | N2. Las estadísticas de R12 llegan en la fase 2 |
+| (Fase 1) Pull-to-refresh solo en la home (`/`) y solo con la página arriba del todo | En otras pantallas el gesto de deslizar es de Instagram (Stories, mensajes) |
+| (Fase 1) Tests de `shared/` con Chromium (playwright-core) sobre capturas anonimizadas; WebKit se añadirá en la fase 3 | Es el motor del WebView de Android; las capturas no contienen contenido del usuario (N2) |
 
 **Preguntas abiertas** (el agente no las resuelve por su cuenta):
 
