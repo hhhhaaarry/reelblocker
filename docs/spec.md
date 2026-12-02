@@ -218,9 +218,9 @@ Todo está pendiente en la nueva arquitectura; el agente actualiza el estado al 
 | R4 Reels sin pestaña ni scroll | 1 | Hecho (2 dic 2026: icono oculto y `/reels/` vuelve a la home, por CDP; un Reel abierto desde un perfil se ve como publicación suelta sin pasar a otro; desde mensajes, los Reels de otras cuentas se ocultan, verificado por Harry tras el arreglo `c8ae111`. Pasar entre Reels de la misma cuenta solo con tests) | Pendiente |
 | R5 Feed solo de cuentas seguidas | 1 | Hecho (2 dic 2026, Harry en la variante debug: sin anuncios ni «Seguir»; tras «Estás al día» no queda nada y, quieto 20 s, no se cargan más publicaciones) | Pendiente |
 | R6 Explorar sin cuadrícula | 1 | Hecho (2 dic 2026, Harry en la variante debug: sin cuadrícula; la búsqueda muestra resultados y abre perfiles) | Pendiente |
-| R8 Mensajes | 1 | Parcial (2 dic 2026: bandeja y chat intactos y Reel recibido abierto sin pasar a otras cuentas; falta confirmar el envío de un mensaje) | Pendiente |
+| R8 Mensajes | 1 | Hecho (2 dic 2026, Harry con v0.1.0-beta.3: se leen y envían mensajes; un Reel recibido se abre sin pasar a Reels de otras cuentas) | Pendiente |
 | R9 Navegación nativa | 1 | Parcial (atrás y enlaces externos desde la fase 0; pull-to-refresh verificado por Harry el 2 dic 2026; falta el vídeo a pantalla completa) | Pendiente |
-| R13 Modo diagnóstico y R14 aspecto | 1 | Parcial (R13: eventos en `adb logcat -s ReelBlocker`, verificado el 2 dic 2026. R14: textos de fin del feed y de mensajes verificados por Harry; falta revisar la línea de las publicaciones ocultas y la de Explorar) | Pendiente |
+| R13 Modo diagnóstico y R14 aspecto | 1 | Hecho (R13: eventos en `adb logcat -s ReelBlocker`, verificado el 2 dic 2026. R14: Harry revisó con v0.1.0-beta.3 la línea de las publicaciones ocultas, el texto de Explorar, el de fin del feed y el de mensajes, sin huecos ni solapes) | Pendiente |
 | Fase 1: una semana de uso sin fugas (criterio de §5) | 1 | En curso (del 2 al 9 dic 2026, con v0.1.0-beta.3; Harry avisa si ve contenido que debería estar oculto) | Pendiente |
 | R10 Ajustes por regla | 2 | Pendiente | Pendiente |
 | R11 Fricción | 2 | Pendiente | Pendiente |
