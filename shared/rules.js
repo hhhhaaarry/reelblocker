@@ -6,7 +6,7 @@
  *    reglas por pantalla (R5, R6) desde el primer pintado (C3).
  *  - Observa la navegación de la SPA (pushState, replaceState, popstate) y vuelve
  *    a la pantalla de origen cuando hace falta: R3 (salto de Stories a otra cuenta) y
- *    R4 (sección Reels y paso a un Reel de otra cuenta).
+ *    R4a (sección Reels) y R4b (paso a un Reel de otra cuenta).
  *  - Clasifica las publicaciones del feed con un MutationObserver (R5). rules.css
  *    oculta toda publicación que este archivo no haya marcado como permitida (C5).
  *
@@ -21,7 +21,8 @@
   'use strict';
   if (window.ReelBlocker) return;
 
-  var RULES = ['R1', 'R3', 'R4', 'R5', 'R6'];
+  // R4 se configura en dos partes (spec §9): R4a sección Reels, R4b Reels encadenados.
+  var RULES = ['R1', 'R3', 'R4a', 'R4b', 'R5', 'R6'];
   var config = { enabled: true, rules: {}, diagnostic: false };
   RULES.forEach(function (id) { config.rules[id] = true; });
 
@@ -49,7 +50,7 @@
     return config.enabled && config.rules[rule] !== false;
   }
 
-  // rules.css lee las reglas desactivadas de <html data-rb-off="R1 R4…">.
+  // rules.css lee las reglas desactivadas de <html data-rb-off="R1 R4a…">.
   // Sin atributo, todo está activo: es el estado antes de configure() (C5).
   function applyConfigToDom() {
     var off = config.enabled ? RULES.filter(function (id) { return config.rules[id] === false; }) : ['all'];
@@ -150,11 +151,11 @@
     markRoute(next);
     if (leaving) return false;
 
-    // R4: la sección Reels nunca se muestra, se llegue como se llegue.
+    // R4a: la sección Reels nunca se muestra, se llegue como se llegue.
     if (next.kind === 'reels') {
       viewer = null;
-      if (isOn('R4')) {
-        leave('R4', how === 'initial' ? 'reels-url' : 'reels-section', how === 'push' ? 1 : 0, how === 'initial' ? '/' : from);
+      if (isOn('R4a')) {
+        leave('R4a', how === 'initial' ? 'reels-url' : 'reels-section', how === 'push' ? 1 : 0, how === 'initial' ? '/' : from);
         return true;
       }
       return false;
@@ -163,9 +164,9 @@
     if (next.kind === 'story' || next.kind === 'reel') {
       if (viewer && viewer.kind === next.kind && how !== 'initial') {
         if (how === 'push') viewer.entries++;
-        // R3 y R4: dentro del visor no se cambia de cuenta. Un Reel sin autor en la URL
+        // R3 y R4b: dentro del visor no se cambia de cuenta. Un Reel sin autor en la URL
         // no permite saberlo y se bloquea (C5); en Stories siempre hay cuenta.
-        var rule = next.kind === 'story' ? 'R3' : 'R4';
+        var rule = next.kind === 'story' ? 'R3' : 'R4b';
         var sameOwner = viewer.owner && next.owner && viewer.owner === next.owner;
         if (!sameOwner && isOn(rule)) {
           leave(rule, next.kind === 'story' ? 'story-other-account' : 'reel-other-account', viewer.entries, viewer.origin);
@@ -343,7 +344,7 @@
   }, true); // 'play' does not bubble: listen in the capture phase.
 
   // ---------------------------------------------------------------------------
-  // R4 · Reels abiertos desde mensajes
+  // R4b · Reels abiertos desde mensajes
   // ---------------------------------------------------------------------------
 
   /*
@@ -378,7 +379,7 @@
   function scanReelLists() {
     reelScanQueued = false;
     if (current.kind !== 'direct' || !document.body) return;
-    var on = isOn('R4');
+    var on = isOn('R4b');
     var videos = document.body.getElementsByTagName('video');
     var items = [];
     for (var i = 0; i < videos.length; i++) {
@@ -412,7 +413,7 @@
       if (on && !allowed && !hidden) {
         it.setAttribute('data-reelblocker', 'hidden-r4');
         it.parentElement.setAttribute('data-reelblocker-reel-list', 'true');
-        blocked('R4', 'reel-other-account-in-messages');
+        blocked('R4b', 'reel-other-account-in-messages');
       } else if ((!on || allowed) && hidden) {
         it.removeAttribute('data-reelblocker');
       }

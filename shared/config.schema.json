@@ -16,11 +16,36 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "R1": { "type": "boolean", "default": true, "description": "Oculta el carrusel de Stories de la home salvo «Tu historia»." },
-        "R3": { "type": "boolean", "default": true, "description": "Impide saltar de las Stories de una cuenta a las de otra." },
-        "R4": { "type": "boolean", "default": true, "description": "Oculta la sección Reels e impide pasar a Reels de otra cuenta." },
-        "R5": { "type": "boolean", "default": true, "description": "Muestra en el feed solo publicaciones de cuentas seguidas." },
-        "R6": { "type": "boolean", "default": true, "description": "Oculta la cuadrícula de Explorar; el buscador sigue disponible." }
+        "R1": {
+          "type": "boolean",
+          "default": true,
+          "description": "Oculta el carrusel de Stories de la home salvo «Tu historia»."
+        },
+        "R3": {
+          "type": "boolean",
+          "default": true,
+          "description": "Impide saltar de las Stories de una cuenta a las de otra."
+        },
+        "R4a": {
+          "type": "boolean",
+          "default": true,
+          "description": "Oculta la pestaña Reels y bloquea la sección Reels."
+        },
+        "R4b": {
+          "type": "boolean",
+          "default": true,
+          "description": "Impide pasar a Reels de otra cuenta (también al abrir un Reel desde mensajes)."
+        },
+        "R5": {
+          "type": "boolean",
+          "default": true,
+          "description": "Muestra en el feed solo publicaciones de cuentas seguidas."
+        },
+        "R6": {
+          "type": "boolean",
+          "default": true,
+          "description": "Oculta la cuadrícula de Explorar; el buscador sigue disponible."
+        }
       }
     },
     "diagnostic": {

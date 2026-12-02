@@ -109,7 +109,7 @@ class MainActivity : ComponentActivity() {
      */
     private fun rulesConfig(): JSONObject = JSONObject()
         .put("enabled", true)
-        .put("rules", JSONObject().apply { listOf("R1", "R3", "R4", "R5", "R6").forEach { put(it, true) } })
+        .put("rules", JSONObject().apply { listOf("R1", "R3", "R4a", "R4b", "R5", "R6").forEach { put(it, true) } })
         .put("diagnostic", BuildConfig.DEBUG)
 
     /** Eventos de rules.js. Por ahora solo se registran en debug (adb logcat -s ReelBlocker). */

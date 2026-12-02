@@ -192,7 +192,7 @@ describe('R1 · carrusel de Stories', () => {
   });
 });
 
-describe('R4 · enlace a Reels', () => {
+describe('R4a · enlace a Reels', () => {
   test('el icono de Reels de la barra no se ve y el resto sí', async () => {
     const page = await open('home', '/');
     const nav = await page.evaluate(() => ['/reels/', '/explore/', '/direct/inbox/', '/']
@@ -328,7 +328,7 @@ describe('R6 · Explorar', () => {
 });
 
 describe('N5 · pantallas que no se tocan', () => {
-  // Only the Reels icon (R4) and, behind the own Story, the carousel (R1) may be hidden.
+  // Only the Reels icon (R4a) and, behind the own Story, the carousel (R1) may be hidden.
   for (const [fixture, path] of [
     ['mensajes', '/direct/inbox/'],
     ['perfil', '/USER2/'],
@@ -352,7 +352,7 @@ describe('N5 · pantallas que no se tocan', () => {
   });
 });
 
-describe('R4 · navegación por Reels', () => {
+describe('R4a y R4b · navegación por Reels', () => {
   test('entrar en la sección Reels desde la app vuelve atrás', async () => {
     const page = await open('home', '/');
     await page.evaluate(() => history.pushState({}, '', '/reels/REEL1/'));
@@ -402,7 +402,7 @@ describe('R4 · navegación por Reels', () => {
     // The chat itself (composer, header) stays usable (N5).
     assert.equal(await page.$eval('svg[aria-label="Añadir foto o vídeo"]', (s) => s.closest('div').checkVisibility({ visibilityProperty: true })), true);
     const events = await page.evaluate(() => window.__events);
-    assert.ok(events.some((e) => e.rule === 'R4' && e.reason === 'reel-other-account-in-messages'));
+    assert.ok(events.some((e) => e.rule === 'R4b' && e.reason === 'reel-other-account-in-messages'));
   });
 
   test('en esa lista, los Reels de la misma cuenta que el enviado sí se ven', async () => {
@@ -420,14 +420,31 @@ describe('R4 · navegación por Reels', () => {
     assert.deepEqual(reels.slice(0, 3), [true, true, false]);
   });
 
-  test('con R4 desactivada se ve la lista de Reels de mensajes', async () => {
-    const page = await open('mensajes-reel', '/direct/t/THREAD1/', { config: { rules: { R4: false } } });
+  test('con R4b desactivada se ve la lista de Reels de mensajes', async () => {
+    const page = await open('mensajes-reel', '/direct/t/THREAD1/', { config: { rules: { R4b: false } } });
     const reels = await page.$$eval('video', (list) => list.filter((v) => v.checkVisibility({ visibilityProperty: true })).length);
     assert.equal(reels, 15);
   });
 
-  test('con R4 desactivada no se bloquea la sección Reels', async () => {
-    const page = await open('home', '/', { config: { rules: { R4: false } } });
+  test('R4a y R4b son independientes: sin R4a, los Reels encadenados siguen bloqueados', async () => {
+    const page = await open('perfil', '/USER2/', { config: { rules: { R4a: false } } });
+    assert.equal(await page.$eval('a[href="/reels/"]', (a) => a.checkVisibility({ visibilityProperty: true })), true);
+    await page.evaluate(() => {
+      history.pushState({}, '', '/USER2/reel/REEL1/');
+      history.pushState({}, '', '/USER3/reel/REEL2/');
+    });
+    await waitForPath(page, '/USER2/');
+  });
+
+  test('R4a y R4b son independientes: sin R4b, la sección Reels sigue bloqueada', async () => {
+    const page = await open('home', '/', { config: { rules: { R4b: false } } });
+    assert.equal(await page.$eval('a[href="/reels/"]', (a) => a.checkVisibility({ visibilityProperty: true })), false);
+    await page.evaluate(() => history.pushState({}, '', '/reels/REEL1/'));
+    await waitForPath(page, '/');
+  });
+
+  test('con R4a desactivada no se bloquea la sección Reels', async () => {
+    const page = await open('home', '/', { config: { rules: { R4a: false } } });
     await page.evaluate(() => history.pushState({}, '', '/reels/REEL1/'));
     await staysOn(page, '/reels/REEL1/');
   });

@@ -32,28 +32,28 @@
 }
 
 /*
- * R4 · Sin acceso a la sección Reels.
+ * R4a · Sin acceso a la sección Reels.
  * Verificado el 2 dic 2026: el icono de la barra inferior es a[href="/reels/"] dentro de
  * div > span > div. Se oculta el div exterior para que los demás iconos se repartan el
  * hueco (R14) y, por si cambia el envoltorio, también el propio enlace.
  * La pestaña Reels de un perfil (/<cuenta>/reels/) no se toca: son Reels de esa cuenta.
  * El bloqueo por URL y el paso entre Reels de cuentas distintas están en rules.js.
  */
-:root:not([data-rb-off~="R4"]):not([data-rb-off~="all"]) div:has(> span > div > a[href="/reels/"]),
-:root:not([data-rb-off~="R4"]):not([data-rb-off~="all"]) a[href="/reels/"] {
+:root:not([data-rb-off~="R4a"]):not([data-rb-off~="all"]) div:has(> span > div > a[href="/reels/"]),
+:root:not([data-rb-off~="R4a"]):not([data-rb-off~="all"]) a[href="/reels/"] {
   display: none !important;
 }
 
 /*
- * R4 · Reels de otras cuentas al abrir un Reel recibido por mensaje.
+ * R4b · Reels de otras cuentas al abrir un Reel recibido por mensaje.
  * Verificado el 2 dic 2026: la URL no cambia (/direct/t/<id>/), así que rules.js marca
  * cada Reel de la lista deslizable que no es de la cuenta del Reel enviado.
  */
-:root[data-rb-route="direct"]:not([data-rb-off~="R4"]):not([data-rb-off~="all"])
+:root[data-rb-route="direct"]:not([data-rb-off~="R4b"]):not([data-rb-off~="all"])
   [data-reelblocker="hidden-r4"] {
   display: none !important;
 }
-:root[data-rb-route="direct"]:not([data-rb-off~="R4"]):not([data-rb-off~="all"])
+:root[data-rb-route="direct"]:not([data-rb-off~="R4b"]):not([data-rb-off~="all"])
   [data-reelblocker-reel-list]::before {
   content: "ReelBlocker oculta los Reels de otras cuentas.";
   display: block;
