@@ -214,13 +214,13 @@ Todo está pendiente en la nueva arquitectura; el agente actualiza el estado al 
 | R1 Carrusel salvo "Tu historia" | 0 | Hecho (2 dic 2026, verificado por Harry en la variante debug con el mismo rules.css que v0.0.3-beta.1: no parpadea y «Tu historia» responde desde la home y el perfil; límites en docs/selectors.md) | Pendiente |
 | R7 Subir contenido | 0 | Parcial (v0.0.2-beta.1: foto en el feed desde la galería y Story con la cámara, verificado por Harry el 2 dic 2026; falta el Reel y el resto de combinaciones, fase 1) | Pendiente |
 | R2 Story propia | 1 | Pendiente | Pendiente |
-| R3 Stories sin salto de usuario | 1 | Parcial (rules.js y tests con `pushState`, `replaceState` y destacadas; falta verificar en el móvil) | Pendiente |
-| R4 Reels sin pestaña ni scroll | 1 | Parcial (tests; en el móvil, por CDP el 2 dic 2026: icono oculto y `/reels/` vuelve a la home con evento `blocked`; falta la prueba de Harry) | Pendiente |
-| R5 Feed solo de cuentas seguidas | 1 | Parcial (tests con 3 capturas; en el móvil, por CDP el 2 dic 2026: 2 publicaciones permitidas y 1 anuncio oculto; falta la prueba de Harry y comprobar que no carga sugeridas sin fin tras el aviso) | Pendiente |
-| R6 Explorar sin cuadrícula | 1 | Parcial (tests; falta comprobar en el móvil que la búsqueda muestra resultados) | Pendiente |
-| R8 Mensajes | 1 | Parcial (tests: la bandeja no se toca y un Reel recibido se abre pero no se pasa al siguiente; falta la prueba de Harry) | Pendiente |
-| R9 Navegación nativa | 1 | Parcial (atrás y enlaces externos desde la fase 0; pull-to-refresh en la home y vídeo a pantalla completa implementados, sin verificar) | Pendiente |
-| R13 Modo diagnóstico y R14 aspecto | 1 | Parcial (eventos `blocked`/`diagnostic` en `adb logcat -s ReelBlocker` de la variante debug, verificados el 2 dic 2026; textos discretos de R14 sin revisar a la vista) | Pendiente |
+| R3 Stories sin salto de usuario | 1 | Hecho (2 dic 2026, Harry en la variante debug: la Story abierta desde el aro del perfil vuelve al perfil al acabar. Instagram no encadenó otra cuenta, así que el bloqueo no actuó; ese caso solo está cubierto por los tests) | Pendiente |
+| R4 Reels sin pestaña ni scroll | 1 | Hecho (2 dic 2026: icono oculto y `/reels/` vuelve a la home, por CDP; un Reel abierto desde un perfil se ve como publicación suelta sin pasar a otro; desde mensajes, los Reels de otras cuentas se ocultan, verificado por Harry tras el arreglo `c8ae111`. Pasar entre Reels de la misma cuenta solo con tests) | Pendiente |
+| R5 Feed solo de cuentas seguidas | 1 | Hecho (2 dic 2026, Harry en la variante debug: sin anuncios ni «Seguir»; tras «Estás al día» no queda nada y, quieto 20 s, no se cargan más publicaciones) | Pendiente |
+| R6 Explorar sin cuadrícula | 1 | Hecho (2 dic 2026, Harry en la variante debug: sin cuadrícula; la búsqueda muestra resultados y abre perfiles) | Pendiente |
+| R8 Mensajes | 1 | Parcial (2 dic 2026: bandeja y chat intactos y Reel recibido abierto sin pasar a otras cuentas; falta confirmar el envío de un mensaje) | Pendiente |
+| R9 Navegación nativa | 1 | Parcial (atrás y enlaces externos desde la fase 0; pull-to-refresh verificado por Harry el 2 dic 2026; falta el vídeo a pantalla completa) | Pendiente |
+| R13 Modo diagnóstico y R14 aspecto | 1 | Parcial (R13: eventos en `adb logcat -s ReelBlocker`, verificado el 2 dic 2026. R14: textos de fin del feed y de mensajes verificados por Harry; falta revisar la línea de las publicaciones ocultas y la de Explorar) | Pendiente |
 | R10 Ajustes por regla | 2 | Pendiente | Pendiente |
 | R11 Fricción | 2 | Pendiente | Pendiente |
 | R12 Estadísticas locales | 2 | Pendiente | Pendiente |
