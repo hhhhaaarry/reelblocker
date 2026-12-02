@@ -2,6 +2,31 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "reelblocker/config.schema.json",
   "title": "ReelBlocker config",
-  "description": "Contrato de la configuración que el envoltorio pasa a rules.js (reglas activas, modo diagnóstico). Se define en la fase 1.",
-  "type": "object"
+  "description": "Configuración que el envoltorio pasa a window.ReelBlocker.configure(). Cualquier regla omitida queda activa (C5).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "enabled": {
+      "description": "Interruptor general (R10). false desactiva todas las reglas.",
+      "type": "boolean",
+      "default": true
+    },
+    "rules": {
+      "description": "Interruptor por regla configurable (R10, R15).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "R1": { "type": "boolean", "default": true, "description": "Oculta el carrusel de Stories de la home salvo «Tu historia»." },
+        "R3": { "type": "boolean", "default": true, "description": "Impide saltar de las Stories de una cuenta a las de otra." },
+        "R4": { "type": "boolean", "default": true, "description": "Oculta la sección Reels e impide pasar a Reels de otra cuenta." },
+        "R5": { "type": "boolean", "default": true, "description": "Muestra en el feed solo publicaciones de cuentas seguidas." },
+        "R6": { "type": "boolean", "default": true, "description": "Oculta la cuadrícula de Explorar; el buscador sigue disponible." }
+      }
+    },
+    "diagnostic": {
+      "description": "Modo diagnóstico (R13): emite eventos «diagnostic» con las reglas que actúan y los elementos esperados que faltan.",
+      "type": "boolean",
+      "default": false
+    }
+  }
 }

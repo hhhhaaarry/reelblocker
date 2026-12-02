@@ -1,0 +1,12 @@
+{
+  "name": "reelblocker-shared-tests",
+  "private": true,
+  "description": "Tests de shared/rules.css y shared/rules.js contra capturas anonimizadas de Instagram",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 rules.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.0"
+  }
+}

@@ -28,3 +28,6 @@ ios/**/DerivedData/
 
 # Claude Code: ajustes personales de cada máquina
 .claude/settings.local.json
+
+# Tests de shared/
+shared/test/node_modules/

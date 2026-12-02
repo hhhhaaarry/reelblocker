@@ -2,6 +2,12 @@
  * ReelBlocker · reglas CSS compartidas por Android e iOS (C2).
  * Se inyecta al inicio del documento para ocultar antes del primer pintado (C3).
  * Cada selector va con su fecha de verificación (C4) y su entrada en docs/selectors.md.
+ *
+ * Interruptores: rules.js escribe en <html data-rb-off="R1 R5…"> las reglas que el
+ * usuario ha desactivado ("all" = todas). Cada regla empieza por
+ * :root:not([data-rb-off~="Rn"]):not([data-rb-off~="all"]), así que sin ese atributo
+ * (antes de configure()) todo está activo (C5).
+ * Pantalla actual: rules.js la escribe en <html data-rb-route="home|explore|…">.
  */
 
 /* Marca de inyección: no oculta nada. Sirve para comprobar desde el inspector que el
@@ -19,7 +25,98 @@
  * El :has() limita la regla a grupos con al menos dos burbujas seguidas (el carrusel),
  * para no tocar un halo suelto de Story en un perfil (R2, R3).
  */
-div:has(> [role="button"][aria-label^="Historia de "] + [role="button"][aria-label^="Historia de "])
+:root:not([data-rb-off~="R1"]):not([data-rb-off~="all"])
+  div:has(> [role="button"][aria-label^="Historia de "] + [role="button"][aria-label^="Historia de "])
   > [role="button"][aria-label^="Historia de "]:not(:first-child) {
   display: none !important;
+}
+
+/*
+ * R4 · Sin acceso a la sección Reels.
+ * Verificado el 2 dic 2026: el icono de la barra inferior es a[href="/reels/"] dentro de
+ * div > span > div. Se oculta el div exterior para que los demás iconos se repartan el
+ * hueco (R14) y, por si cambia el envoltorio, también el propio enlace.
+ * La pestaña Reels de un perfil (/<cuenta>/reels/) no se toca: son Reels de esa cuenta.
+ * El bloqueo por URL y el paso entre Reels de cuentas distintas están en rules.js.
+ */
+:root:not([data-rb-off~="R4"]):not([data-rb-off~="all"]) div:has(> span > div > a[href="/reels/"]),
+:root:not([data-rb-off~="R4"]):not([data-rb-off~="all"]) a[href="/reels/"] {
+  display: none !important;
+}
+
+/*
+ * R5 · Feed solo con cuentas seguidas.
+ * Verificado el 2 dic 2026: cada publicación del feed es un <article>. En la home, toda
+ * publicación está oculta hasta que rules.js la marca data-reelblocker="ok" (cuenta
+ * seguida: sin "Publicidad", "Patrocinado", "Sugerencia para ti" ni botón "Seguir", y
+ * antes del aviso "Estás al día"). Si rules.js no llega a ejecutarse, el feed queda
+ * vacío en vez de mostrar sugerencias (C5).
+ */
+:root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
+  main article:not([data-reelblocker="ok"]) {
+  display: none !important;
+}
+
+/* Elementos sueltos que rules.js marca como ocultos (título "Publicaciones sugeridas"). */
+:root:not([data-rb-off~="R5"]):not([data-rb-off~="all"]) [data-reelblocker="hidden"]:not(article) {
+  display: none !important;
+}
+
+/*
+ * R14 · Aspecto de lo oculto. Una publicación oculta por anuncio o sugerencia deja una
+ * línea discreta en vez de desaparecer sin más. Se usan el color del texto de Instagram
+ * (heredado) con opacidad, así sirve en modo claro y oscuro sin conocer su tema.
+ */
+:root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
+  main article[data-reelblocker="hidden"][data-reelblocker-note] {
+  display: block !important;
+  padding: 12px 16px !important;
+}
+:root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
+  main article[data-reelblocker="hidden"][data-reelblocker-note] > * {
+  display: none !important;
+}
+:root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
+  main article[data-reelblocker="hidden"][data-reelblocker-note]::before {
+  content: "Publicación sugerida o anuncio oculto";
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  opacity: 0.55;
+}
+
+/* Bajo el aviso "Estás al día" se explica por qué no sigue el feed. */
+:root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
+  [data-reelblocker-end]::after {
+  content: "ReelBlocker oculta las publicaciones sugeridas.";
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 16px;
+  opacity: 0.55;
+}
+
+/*
+ * R6 · Explorar sin cuadrícula.
+ * Verificado el 2 dic 2026 en /explore/: main contiene un <nav> con el buscador
+ * (input[type="search"]) y, al lado, un div con la cuadrícula de enlaces a[href^="/p/"].
+ * Se oculta cualquier hijo directo de main que contenga publicaciones o Reels; el <nav>
+ * del buscador queda intacto (N5).
+ * SIN VERIFICAR: dónde pinta Instagram los resultados de búsqueda. Si los pintara dentro
+ * del mismo div que la cuadrícula se ocultarían; Harry lo comprueba en el móvil.
+ */
+:root[data-rb-route="explore"]:not([data-rb-off~="R6"]):not([data-rb-off~="all"])
+  main > :not(nav):has(a[href^="/p/"], a[href*="/reel/"]) {
+  display: none !important;
+}
+:root[data-rb-route="explore"]:not([data-rb-off~="R6"]):not([data-rb-off~="all"]) main::after {
+  content: "Explorar está oculto. El buscador sigue funcionando.";
+  display: block;
+  padding: 24px 16px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  opacity: 0.55;
 }

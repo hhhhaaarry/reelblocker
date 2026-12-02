@@ -1,5 +1,13 @@
 # Tests del motor de reglas
 
+```bash
+cd shared/test
+npm install   # solo la primera vez: instala playwright-core
+npm test
+```
+
+`rules.test.mjs` abre cada captura como si fuera `https://www.instagram.com/<ruta>` en Chromium (sin red: todas las peticiones se responden o cancelan en el test), inyecta `rules.css` y `rules.js` como el envoltorio Android y comprueba qué se ve y qué navegación se bloquea. Usa el Chromium de playwright-core o, si no está instalado, el que indique `CHROME_PATH` o el de la caché de Playwright del Mac.
+
 `fixtures/` guarda capturas **anonimizadas** del DOM real de Instagram (fase 1, tarea 1). Los tests las cargan para comprobar qué ocultan `rules.css` y `rules.js` y qué navegación bloquean.
 
 | Fixture | Pantalla | Ruta |
