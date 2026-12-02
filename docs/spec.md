@@ -211,7 +211,7 @@ Todo está pendiente en la nueva arquitectura; el agente actualiza el estado al 
 |---|---|---|---|
 | Repositorio, keystore y flujo de releases con Obtainium | Prep. | Hecho (v0.0.1-beta.1 instalada con Obtainium el 2 dic 2026; la primera actualización se comprueba con la primera beta de la fase 0) | No aplica |
 | Envoltorio con WebView, sesión persistente | 0 | Hecho (v0.0.2-beta.1: inicio de sesión con usuario y contraseña y sesión tras cerrar la app, verificado por Harry el 2 dic 2026) | Pendiente |
-| R1 Carrusel salvo "Tu historia" | 0 | En curso (selector verificado el 2 dic 2026 en v0.0.3-beta.1; falta que Harry confirme que no parpadea y que «Tu historia» responde) | Pendiente |
+| R1 Carrusel salvo "Tu historia" | 0 | Hecho (2 dic 2026, verificado por Harry en la variante debug con el mismo rules.css que v0.0.3-beta.1: no parpadea y «Tu historia» responde desde la home y el perfil; límites en docs/selectors.md) | Pendiente |
 | R7 Subir contenido | 0 | Parcial (v0.0.2-beta.1: foto en el feed desde la galería y Story con la cámara, verificado por Harry el 2 dic 2026; falta el Reel y el resto de combinaciones, fase 1) | Pendiente |
 | R2 Story propia | 1 | Pendiente | Pendiente |
 | R3 Stories sin salto de usuario | 1 | Pendiente | Pendiente |
@@ -311,6 +311,7 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 | (Fase 0) Si el WebView no permite inyectar al inicio del documento, la app no abre Instagram y muestra un aviso | C3 y C5: las reglas llegarían tarde y el contenido bloqueado se vería un instante |
 | (Fase 0) La variante debug es otra app (`io.github.hhhhaaarry.reelblocker.debug`, «ReelBlocker debug») con depuración remota del WebView; la release nunca la activa | Convive con la release de Obtainium (firmas distintas) y permite observar el DOM real desde el Mac para verificar selectores (§0.6) |
 | (Fase 0, 2 dic 2026) Decisión de viabilidad: se continúa con el WebView | En v0.0.2-beta.1 Harry inició sesión, la sesión sobrevivió a cerrar la app, publicó una foto desde la galería y una Story con la cámara, y la fluidez le pareció aceptable. La fase 0 sigue abierta hasta verificar R1 |
+| (Fase 0, 2 dic 2026) Fase 0 cerrada: los cuatro criterios se cumplen (sesión, R1, R7 con foto y Story, fluidez) | R1 se verificó en «ReelBlocker debug», que usa el mismo rules.css, porque una caída de GitHub Actions retrasó la release v0.0.3-beta.1 |
 
 **Preguntas abiertas** (el agente no las resuelve por su cuenta):
 

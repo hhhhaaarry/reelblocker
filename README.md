@@ -4,7 +4,7 @@ Instagram sin mecanismos de enganche: la app muestra la versión web de Instagra
 
 > ReelBlocker es un proyecto independiente y no está afiliado a Instagram ni a Meta.
 
-Estado: **fase 0** (prueba de viabilidad en Android). La especificación completa está en [`docs/spec.md`](docs/spec.md).
+Estado: **fase 1** (motor de reglas completo). La especificación completa está en [`docs/spec.md`](docs/spec.md).
 
 ## Instalar en Android (Obtainium)
 
