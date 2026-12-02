@@ -326,6 +326,22 @@
     (window.requestAnimationFrame || setTimeout)(scanFeed);
   }
 
+  /*
+   * Las publicaciones ocultas conservan su altura (visibility: hidden en rules.css), así
+   * que sus vídeos siguen en la página e Instagram podría reproducirlos sin verse, con
+   * sonido incluido. Se paran y silencian al intentar reproducirse. Solo actúa sobre el
+   * reproductor local: no toca Instagram ni envía nada (N3, N4).
+   */
+  document.addEventListener('play', function (event) {
+    var video = event.target;
+    if (!video || video.tagName !== 'VIDEO' || current.kind !== 'home' || !isOn('R5')) return;
+    var article = video.closest('article');
+    if (article && article.getAttribute('data-reelblocker') !== 'ok') {
+      video.muted = true;
+      video.pause();
+    }
+  }, true); // 'play' does not bubble: listen in the capture phase.
+
   // ---------------------------------------------------------------------------
   // R4 · Reels abiertos desde mensajes
   // ---------------------------------------------------------------------------

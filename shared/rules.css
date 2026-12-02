@@ -72,8 +72,21 @@
  * antes del aviso "Estás al día"). Si rules.js no llega a ejecutarse, el feed queda
  * vacío en vez de mostrar sugerencias (C5).
  */
+/*
+ * Se oculta con visibility (no con display) para que la publicación conserve su altura
+ * mientras se clasifica y después: así no hay saltos de scroll al aparecer o al
+ * sustituirse por el aviso (R14, visto por Harry en el móvil el 2 dic 2026). visibility
+ * también impide tocarla. Los vídeos que intenten reproducirse dentro los para rules.js.
+ */
 :root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
   main article:not([data-reelblocker="ok"]) {
+  visibility: hidden !important;
+}
+
+/* Lo posterior al aviso "Estás al día" desaparece del todo: está al final del feed, no
+   empuja nada, y reservar su hueco dejaría metros de pantalla en blanco. */
+:root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
+  main article[data-reelblocker="hidden"]:not([data-reelblocker-note]) {
   display: none !important;
 }
 
@@ -83,27 +96,31 @@
 }
 
 /*
- * R14 · Aspecto de lo oculto. Una publicación oculta por anuncio o sugerencia deja una
- * línea discreta en vez de desaparecer sin más. Se usan el color del texto de Instagram
- * (heredado) con opacidad, así sirve en modo claro y oscuro sin conocer su tema.
+ * R14 · Aspecto de lo oculto. Una publicación oculta por anuncio o sugerencia mantiene
+ * su tamaño y muestra en el centro un texto discreto. Se usa el color del texto de
+ * Instagram (heredado) con opacidad, así sirve en modo claro y oscuro sin conocer su tema.
+ * El ::before vuelve a ser visible aunque el <article> tenga visibility: hidden.
  */
 :root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
   main article[data-reelblocker="hidden"][data-reelblocker-note] {
-  display: block !important;
-  padding: 12px 16px !important;
-}
-:root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
-  main article[data-reelblocker="hidden"][data-reelblocker-note] > * {
-  display: none !important;
+  position: relative !important;
 }
 :root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
   main article[data-reelblocker="hidden"][data-reelblocker-note]::before {
   content: "Publicación sugerida o anuncio oculto";
-  display: block;
+  visibility: visible;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
   font-size: 12px;
   line-height: 16px;
   text-align: center;
   opacity: 0.55;
+  pointer-events: none;
 }
 
 /* Bajo el aviso "Estás al día" (su contenedor entero, marcado por rules.js) se explica

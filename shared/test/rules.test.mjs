@@ -124,8 +124,10 @@ async function staysOn(page, expected) {
 function articles(page) {
   return page.$$eval('main article', (list) => list.map((a) => ({
     state: a.getAttribute('data-reelblocker'),
-    visible: a.checkVisibility(),
-    contentVisible: [...a.children].some((c) => c.checkVisibility()),
+    visible: a.checkVisibility({ visibilityProperty: true }),
+    // Takes up space in the layout (visibility: hidden still does; display: none does not).
+    displayed: a.getClientRects().length > 0,
+    contentVisible: [...a.children].some((c) => c.checkVisibility({ visibilityProperty: true })),
     note: getComputedStyle(a, '::before').content,
     ad: /(^|>)Publicidad</.test(a.innerHTML),
     follow: [...a.querySelectorAll('[role="button"]')].some((b) => b.textContent.trim() === 'Seguir'),
@@ -143,11 +145,11 @@ function hiddenRoots(page) {
     const style = document.getElementById('reelblocker-rules');
     const visibleWithout = new Set();
     if (style) style.disabled = true;
-    for (const el of all) if (el.checkVisibility()) visibleWithout.add(el);
+    for (const el of all) if (el.checkVisibility({ visibilityProperty: true })) visibleWithout.add(el);
     if (style) style.disabled = false;
     const out = [];
     for (const el of all) {
-      if (!visibleWithout.has(el) || el.checkVisibility() || !el.parentElement.checkVisibility()) continue;
+      if (!visibleWithout.has(el) || el.checkVisibility({ visibilityProperty: true }) || !el.parentElement.checkVisibility({ visibilityProperty: true })) continue;
       if (el.matches('[role="button"][aria-label^="Historia de "]')) out.push('story-bubble');
       else if (el.matches('div:has(> span > div > a[href="/reels/"])')) out.push('reels-nav');
       else out.push(el.outerHTML.slice(0, 120));
@@ -178,14 +180,14 @@ describe('R1 · carrusel de Stories', () => {
   test('en la home solo queda visible «Tu historia»', async () => {
     const page = await open('home', '/');
     const visible = await page.$$eval('[role="button"][aria-label^="Historia de "]',
-      (list) => list.filter((b) => b.checkVisibility()).map((b) => b.textContent.trim()));
+      (list) => list.filter((b) => b.checkVisibility({ visibilityProperty: true })).map((b) => b.textContent.trim()));
     assert.deepEqual(visible, ['Tu historia']);
   });
 
   test('con R1 desactivada se ven todas las burbujas', async () => {
     const page = await open('home', '/', { config: { rules: { R1: false } } });
     const counts = await page.$$eval('[role="button"][aria-label^="Historia de "]',
-      (list) => [list.length, list.filter((b) => b.checkVisibility()).length]);
+      (list) => [list.length, list.filter((b) => b.checkVisibility({ visibilityProperty: true })).length]);
     assert.equal(counts[1], counts[0]);
   });
 });
@@ -194,7 +196,7 @@ describe('R4 · enlace a Reels', () => {
   test('el icono de Reels de la barra no se ve y el resto sí', async () => {
     const page = await open('home', '/');
     const nav = await page.evaluate(() => ['/reels/', '/explore/', '/direct/inbox/', '/']
-      .map((h) => document.querySelector(`a[href="${h}"]`)?.checkVisibility()));
+      .map((h) => document.querySelector(`a[href="${h}"]`)?.checkVisibility({ visibilityProperty: true })));
     assert.deepEqual(nav, [false, true, true, true]);
   });
 });
@@ -213,17 +215,39 @@ describe('R5 · feed solo con cuentas seguidas', () => {
     assert.ok(list.some((a) => a.state === 'ok'), 'debe quedar alguna publicación de cuentas seguidas');
   });
 
+  test('una publicación oculta conserva su altura: no hay saltos de scroll (R14)', async () => {
+    const heights = async (page) => page.$$eval('main article', (l) => l.map((a) => Math.round(a.getBoundingClientRect().height)));
+    const hidden = await heights(await open('home-sugerencias', '/'));
+    const shown = await heights(await open('home-sugerencias', '/', { config: { rules: { R5: false } } }));
+    assert.deepEqual(hidden, shown);
+    assert.ok(hidden.every((h) => h > 0));
+  });
+
+  test('un vídeo dentro de una publicación oculta no se reproduce', async () => {
+    const page = await open('home-sugerencias', '/');
+    const state = await page.evaluate(async () => {
+      const ad = document.querySelector('main article[data-reelblocker="hidden"]');
+      const v = document.createElement('video');
+      ad.append(v);
+      v.muted = false;
+      v.dispatchEvent(new Event('play'));
+      return { muted: v.muted, paused: v.paused };
+    });
+    assert.deepEqual(state, { muted: true, paused: true });
+  });
+
   test('tras «Estás al día» no queda ninguna publicación', async () => {
     const page = await open('home-fin-feed', '/');
     const list = await articles(page);
     assert.deepEqual(list.map((a) => a.state), ['ok', 'ok', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden']);
-    // The ad before the notice keeps its placeholder; the ones after vanish entirely.
-    assert.equal(list[2].visible, true);
-    assert.ok(list.slice(3).every((a) => !a.visible));
+    // The ad before the notice keeps its space and its note; the ones after vanish entirely.
+    assert.equal(list[2].displayed, true);
+    assert.match(list[2].note, /oculto/);
+    assert.ok(list.slice(3).every((a) => !a.displayed));
     const notice = await page.evaluate(() => {
       const end = document.querySelector('[data-reelblocker-end]');
       const heading = [...document.querySelectorAll('span')].find((s) => s.textContent.trim() === 'Publicaciones sugeridas');
-      return { end: end?.textContent, after: getComputedStyle(end, '::after').content, heading: heading.checkVisibility() };
+      return { end: end?.textContent, after: getComputedStyle(end, '::after').content, heading: heading.checkVisibility({ visibilityProperty: true }) };
     });
     // The note hangs from the whole notice (title and body), not from the one-line title.
     assert.match(notice.end, /^Estás al día.*Has visto todas las publicaciones nuevas/);
@@ -240,7 +264,7 @@ describe('R5 · feed solo con cuentas seguidas', () => {
       document.querySelector('main article').after(a);
     });
     await settle(page);
-    assert.equal(await page.$eval('#late', (a) => a.checkVisibility()), false);
+    assert.equal(await page.$eval('#late', (a) => a.checkVisibility({ visibilityProperty: true })), false);
     // Once the header (avatar) renders, it is classified and shown.
     await page.evaluate(() => {
       document.querySelector('#late').insertAdjacentHTML('afterbegin', '<img alt="Foto del perfil de USER9">');
@@ -285,8 +309,8 @@ describe('R6 · Explorar', () => {
   test('la cuadrícula no se ve y el buscador sí', async () => {
     const page = await open('explorar', '/explore/');
     const info = await page.evaluate(() => ({
-      search: document.querySelector('main input[type="search"]').checkVisibility(),
-      posts: [...document.querySelectorAll('main a[href^="/p/"]')].filter((a) => a.checkVisibility()).length,
+      search: document.querySelector('main input[type="search"]').checkVisibility({ visibilityProperty: true }),
+      posts: [...document.querySelectorAll('main a[href^="/p/"]')].filter((a) => a.checkVisibility({ visibilityProperty: true })).length,
       total: document.querySelectorAll('main a[href^="/p/"]').length,
       note: getComputedStyle(document.querySelector('main'), '::after').content,
     }));
@@ -298,7 +322,7 @@ describe('R6 · Explorar', () => {
 
   test('con R6 desactivada se ve la cuadrícula', async () => {
     const page = await open('explorar', '/explore/', { config: { rules: { R6: false } } });
-    const posts = await page.$$eval('main a[href^="/p/"]', (l) => l.filter((a) => a.checkVisibility()).length);
+    const posts = await page.$$eval('main a[href^="/p/"]', (l) => l.filter((a) => a.checkVisibility({ visibilityProperty: true })).length);
     assert.ok(posts > 0);
   });
 });
@@ -370,13 +394,13 @@ describe('R4 · navegación por Reels', () => {
 
   test('un Reel abierto desde mensajes se ve, pero no la lista de Reels de otras cuentas', async () => {
     const page = await open('mensajes-reel', '/direct/t/THREAD1/');
-    const reels = await page.$$eval('video', (list) => list.map((v) => v.checkVisibility()));
+    const reels = await page.$$eval('video', (list) => list.map((v) => v.checkVisibility({ visibilityProperty: true })));
     assert.equal(reels.length, 15);
     assert.deepEqual(reels, [true, ...Array(14).fill(false)]);
     const note = await page.$eval('[data-reelblocker-reel-list]', (l) => getComputedStyle(l, '::before').content);
     assert.match(note, /otras cuentas/);
     // The chat itself (composer, header) stays usable (N5).
-    assert.equal(await page.$eval('svg[aria-label="Añadir foto o vídeo"]', (s) => s.closest('div').checkVisibility()), true);
+    assert.equal(await page.$eval('svg[aria-label="Añadir foto o vídeo"]', (s) => s.closest('div').checkVisibility({ visibilityProperty: true })), true);
     const events = await page.evaluate(() => window.__events);
     assert.ok(events.some((e) => e.rule === 'R4' && e.reason === 'reel-other-account-in-messages'));
   });
@@ -392,13 +416,13 @@ describe('R4 · navegación por Reels', () => {
       item.querySelectorAll('a[href$="/reels/"]').forEach((a) => a.setAttribute('href', sentOwner));
     });
     await settle(page);
-    const reels = await page.$$eval('video', (list) => list.map((v) => v.checkVisibility()));
+    const reels = await page.$$eval('video', (list) => list.map((v) => v.checkVisibility({ visibilityProperty: true })));
     assert.deepEqual(reels.slice(0, 3), [true, true, false]);
   });
 
   test('con R4 desactivada se ve la lista de Reels de mensajes', async () => {
     const page = await open('mensajes-reel', '/direct/t/THREAD1/', { config: { rules: { R4: false } } });
-    const reels = await page.$$eval('video', (list) => list.filter((v) => v.checkVisibility()).length);
+    const reels = await page.$$eval('video', (list) => list.filter((v) => v.checkVisibility({ visibilityProperty: true })).length);
     assert.equal(reels, 15);
   });
 
