@@ -4,14 +4,13 @@ Instagram sin mecanismos de enganche: la app muestra la versión web de Instagra
 
 > ReelBlocker es un proyecto independiente y no está afiliado a Instagram ni a Meta.
 
-Estado: **fase de preparación** (app vacía). La especificación completa está en [`docs/spec.md`](docs/spec.md).
+Estado: **fase 0** (prueba de viabilidad en Android). La especificación completa está en [`docs/spec.md`](docs/spec.md).
 
 ## Instalar en Android (Obtainium)
 
 1. Instala [Obtainium](https://github.com/ImranR98/Obtainium).
-2. Mientras el repositorio sea privado: crea un token de GitHub *fine-grained* con acceso solo a este repositorio y permiso *Contents: Read-only*, y pégalo en Obtainium → Ajustes → GitHub.
-3. Obtainium → Añadir app → URL `https://github.com/hhhhaaarry/reelblocker`.
-4. Para recibir las versiones de prueba, activa «Incluir pre-releases» en la configuración de la app.
+2. Obtainium → pestaña «Añadir aplicación» (icono +) → URL `https://github.com/hhhhaaarry/reelblocker`. No hace falta token: el repositorio es público.
+3. Para recibir las versiones de prueba, activa «Incluir versiones preliminares» antes de pulsar el + junto a la URL.
 
 ## Desarrollo
 

@@ -8,7 +8,7 @@ App Android/iOS que muestra Instagram web en un WebView propio y oculta los meca
 
 ## Fase activa
 
-**Preparación** (§10). Siguiente: fase 0 (prueba de viabilidad en Android). No adelantes tareas de fases posteriores.
+**Fase 0** (prueba de viabilidad en Android, §5). La preparación se cerró el 2 dic 2026. Siguiente: fase 1. No adelantes tareas de fases posteriores.
 
 ## Restricciones (resumen de §2; en caso de duda, manda la spec)
 

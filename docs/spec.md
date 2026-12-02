@@ -209,10 +209,10 @@ Todo está pendiente en la nueva arquitectura; el agente actualiza el estado al 
 
 | Elemento | Fase | Android | iOS |
 |---|---|---|---|
-| Repositorio, keystore y flujo de releases con Obtainium | Prep. | En curso | No aplica |
-| Envoltorio con WebView, sesión persistente | 0 | Pendiente | Pendiente |
+| Repositorio, keystore y flujo de releases con Obtainium | Prep. | Hecho (v0.0.1-beta.1 instalada con Obtainium el 2 dic 2026; la primera actualización se comprueba con la primera beta de la fase 0) | No aplica |
+| Envoltorio con WebView, sesión persistente | 0 | En curso | Pendiente |
 | R1 Carrusel salvo "Tu historia" | 0 | Pendiente | Pendiente |
-| R7 Subir contenido | 0 | Pendiente | Pendiente |
+| R7 Subir contenido | 0 | En curso | Pendiente |
 | R2 Story propia | 1 | Pendiente | Pendiente |
 | R3 Stories sin salto de usuario | 1 | Pendiente | Pendiente |
 | R4 Reels sin pestaña ni scroll | 1 | Pendiente | Pendiente |
@@ -303,6 +303,13 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 | (Preparación) Las notas de cada release son el mensaje del tag anotado | El agente las escribe al etiquetar; la release la crea la CI sin que el agente necesite permisos sobre releases |
 | (Preparación) La app vacía no usa AndroidX ni Compose y no declara INTERNET | No adelantar fases (§0.2) y `N1`; las dependencias llegan con la fase que las necesita |
 | (Preparación) `.claude/settings.json` deniega `rm` por completo, no solo fuera del repositorio | Una regla de Bash no distingue rutas dentro o fuera del repositorio; se elige la opción más restrictiva (§0.7). Dentro del repositorio se borra con `git rm` |
+| (Preparación, 2 dic 2026, decisión de Harry) El repositorio es público | Obtainium no encontraba la release del repositorio privado aunque tenía un token *fine-grained* con acceso al repositorio. Además, publicar el código da confianza (§8) y es necesario para F-Droid. No hay secretos en el repositorio: el keystore y sus contraseñas solo están en los secretos de GitHub. El correo de autor del commit inicial y del tag `v0.0.1-beta.1` queda visible |
+| (Fase 0) Safe Browsing y métricas del WebView desactivados en el manifest | N1: la app solo debe hablar con instagram.com. Safe Browsing consulta servidores de Google y las métricas se envían a Google |
+| (Fase 0) Cookies de terceros desactivadas (valor por defecto de Android) | La spec las pide solo «si Instagram las necesita» y aún no consta que las necesite; se elige lo más restrictivo (§0.7). Si el inicio de sesión falla por ellas, se activan y se documenta |
+| (Fase 0) Solo se navega dentro de `https://www.instagram.com` (y `instagram.com`, que redirige). Otras webs se abren en el navegador del sistema y los esquemas no web (`intent://`, `instagram://`) se ignoran | C1 y N6: nunca se abre la app oficial. Consecuencia: «Iniciar sesión con Facebook» sale al navegador; el inicio de sesión se hace con usuario y contraseña |
+| (Fase 0) La cámara se abre con la app de cámara del sistema y la galería con el selector del sistema; la app no pide CAMERA ni permisos de almacenamiento. Los archivos temporales de la cámara se borran al arrancar la app | Mínimos permisos posibles en Android 16 y N2. No se usa `getUserMedia` (la cámara dentro de la web queda denegada) |
+| (Fase 0) Si el WebView no permite inyectar al inicio del documento, la app no abre Instagram y muestra un aviso | C3 y C5: las reglas llegarían tarde y el contenido bloqueado se vería un instante |
+| (Fase 0) La variante debug es otra app (`io.github.hhhhaaarry.reelblocker.debug`, «ReelBlocker debug») con depuración remota del WebView; la release nunca la activa | Convive con la release de Obtainium (firmas distintas) y permite observar el DOM real desde el Mac para verificar selectores (§0.6) |
 
 **Preguntas abiertas** (el agente no las resuelve por su cuenta):
 
@@ -310,7 +317,7 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 - [ ] ¿Instagram web ofrece una URL que abra directamente el feed de cuentas seguidas? Si existe y funciona, `R5` puede apoyarse en ella.
 - [ ] ¿La web móvil permite subir Stories y Reels, o solo publicaciones? Se responde en la fase 0.
 - [ ] Espera de la fricción: ¿10 minutos por defecto es adecuado?
-- [ ] ¿Se publica el código como abierto? Recomendado para la confianza (los usuarios escriben su contraseña en la app) y necesario para F-Droid.
+- [x] ¿Se publica el código como abierto? Sí: el repositorio es público desde el 2 dic 2026 (ver decisiones). Falta elegir licencia.
 - [ ] Nombre e icono de la app, sin usar marcas de Meta.
 - [ ] ¿Cuántos interesados usan iPhone? Decide si basta Ad Hoc (100 dispositivos) o hay que intentar TestFlight desde el principio.
 - [ ] Perfil Equilibrado: ¿R4, R5 y R6 es la combinación adecuada, o debería incluir R3?
