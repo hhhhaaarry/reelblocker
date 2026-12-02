@@ -213,6 +213,7 @@
   var FOLLOW_TEXT = 'Seguir';
   var END_OF_FEED_TEXTS = ['Estás al día', 'Publicaciones sugeridas'];
   var END_OF_FEED_PATTERN = /^Has visto todas las publicaciones nuevas/;
+  var NOTICE_BODY = /Has visto todas las publicaciones nuevas/;
   var SUGGESTED_HEADING = 'Publicaciones sugeridas';
   var SUPPORTED_LANG = /^es\b/;
 
@@ -234,6 +235,20 @@
       }
     });
     return found;
+  }
+
+  /**
+   * Contenedor del aviso entero (icono, «Estás al día» y «Has visto todas…»): el texto
+   * de R14 va debajo de él. Colgado del propio «Estás al día», que mide una línea, se
+   * solapaba con el texto siguiente (visto en el móvil el 2 dic 2026).
+   */
+  function noticeOf(endOfFeed) {
+    var el = endOfFeed;
+    for (var i = 0; i < 6 && el.parentElement; i++) {
+      if (NOTICE_BODY.test(el.textContent)) return el;
+      el = el.parentElement;
+    }
+    return endOfFeed;
   }
 
   /**
@@ -273,7 +288,7 @@
     var main = document.querySelector('main') || document.body;
     var endOfFeed = findEndOfFeed(main);
     if (endOfFeed) {
-      endOfFeed.setAttribute('data-reelblocker-end', 'true');
+      noticeOf(endOfFeed).setAttribute('data-reelblocker-end', 'true');
       eachText(main, function (t, n) {
         if (t === SUGGESTED_HEADING) n.parentElement.setAttribute('data-reelblocker', 'hidden');
       });

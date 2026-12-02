@@ -223,9 +223,10 @@ describe('R5 · feed solo con cuentas seguidas', () => {
     const notice = await page.evaluate(() => {
       const end = document.querySelector('[data-reelblocker-end]');
       const heading = [...document.querySelectorAll('span')].find((s) => s.textContent.trim() === 'Publicaciones sugeridas');
-      return { end: end?.textContent.trim(), after: getComputedStyle(end, '::after').content, heading: heading.checkVisibility() };
+      return { end: end?.textContent, after: getComputedStyle(end, '::after').content, heading: heading.checkVisibility() };
     });
-    assert.equal(notice.end, 'Estás al día');
+    // The note hangs from the whole notice (title and body), not from the one-line title.
+    assert.match(notice.end, /^Estás al día.*Has visto todas las publicaciones nuevas/);
     assert.match(notice.after, /sugeridas/);
     assert.equal(notice.heading, false);
   });

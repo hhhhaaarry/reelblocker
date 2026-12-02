@@ -106,7 +106,8 @@
   opacity: 0.55;
 }
 
-/* Bajo el aviso "Estás al día" se explica por qué no sigue el feed. */
+/* Bajo el aviso "Estás al día" (su contenedor entero, marcado por rules.js) se explica
+   por qué no sigue el feed. */
 :root[data-rb-route="home"]:not([data-rb-off~="R5"]):not([data-rb-off~="all"])
   [data-reelblocker-end]::after {
   content: "ReelBlocker oculta las publicaciones sugeridas.";
@@ -124,8 +125,8 @@
  * (input[type="search"]) y, al lado, un div con la cuadrícula de enlaces a[href^="/p/"].
  * Se oculta cualquier hijo directo de main que contenga publicaciones o Reels; el <nav>
  * del buscador queda intacto (N5).
- * SIN VERIFICAR: dónde pinta Instagram los resultados de búsqueda. Si los pintara dentro
- * del mismo div que la cuadrícula se ocultarían; Harry lo comprueba en el móvil.
+ * Resultados de búsqueda (/explore/search/): van dentro del mismo <nav> y se ven
+ * (verificado en el móvil el 2 dic 2026).
  */
 :root[data-rb-route="explore"]:not([data-rb-off~="R6"]):not([data-rb-off~="all"])
   main > :not(nav):has(a[href^="/p/"], a[href*="/reel/"]) {
