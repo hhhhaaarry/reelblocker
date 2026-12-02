@@ -10,6 +10,56 @@
     <string name="file_chooser_video">Grabar un vídeo</string>
     <string name="file_chooser_no_app">No hay ninguna app instalada para hacer esto</string>
 
+    <!-- Ajustes (R10). Cada regla explica en una línea qué bloquea (R15). -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_shortcut_long">Ajustes de ReelBlocker</string>
+    <string name="settings_back">Volver</string>
+    <string name="settings_master">ReelBlocker activo</string>
+    <string name="settings_master_on">Se aplica el bloqueo que elijas abajo.</string>
+    <string name="settings_master_off">Apagado: ves Instagram sin ningún bloqueo.</string>
+    <string name="settings_profile">Perfil</string>
+    <string name="profile_strict">Estricto</string>
+    <string name="profile_strict_desc">Todo bloqueado. Lo recomendado.</string>
+    <string name="profile_balanced">Equilibrado</string>
+    <string name="profile_balanced_desc">Como Estricto, pero ves el carrusel de Stories. Al acabar las de alguien, vuelves al inicio.</string>
+    <string name="profile_custom">Personalizado</string>
+    <string name="profile_custom_desc">Eliges tú cada cosa.</string>
+    <string name="settings_stories">Stories de otras cuentas</string>
+    <string name="stories_hidden">Ocultar el carrusel</string>
+    <string name="stories_hidden_desc">Solo ves «Tu historia». Las Stories de alguien se abren desde su perfil y no pasan a las de otra persona.</string>
+    <string name="stories_no_jump">Carrusel sin saltos</string>
+    <string name="stories_no_jump_desc">Ves el carrusel, pero al acabar las Stories de alguien vuelves al inicio en vez de pasar a las de la siguiente persona.</string>
+    <string name="stories_free">Sin límites</string>
+    <string name="stories_free_desc">Las Stories funcionan como en Instagram.</string>
+    <string name="settings_stories_own">«Tu historia» siempre está a mano para ver o subir tu Story.</string>
+    <string name="settings_more">Reels, feed y Explorar</string>
+    <string name="rule_reels_tab">Pestaña Reels</string>
+    <string name="rule_reels_tab_desc">Quita el botón de Reels y cierra la sección si llegas a ella.</string>
+    <string name="rule_reels_chain">Reels encadenados</string>
+    <string name="rule_reels_chain_desc">Al abrir un Reel, también desde un mensaje, no pasas a Reels de otras cuentas.</string>
+    <string name="rule_suggestions">Sugerencias y anuncios</string>
+    <string name="rule_suggestions_desc">En el inicio solo ves publicaciones de cuentas que sigues.</string>
+    <string name="rule_explore_grid">Cuadrícula de Explorar</string>
+    <string name="rule_explore_grid_desc">Oculta las publicaciones de la lupa. El buscador sigue funcionando.</string>
+    <string name="settings_always_allowed">Nunca se bloquean tus mensajes, tu perfil, la búsqueda ni subir publicaciones, Stories o Reels.</string>
+
+    <!-- Primer arranque (R15) -->
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_previous">Atrás</string>
+    <string name="onboarding_start">Empezar</string>
+    <string name="onboarding_step">Paso %1$d de %2$d</string>
+    <string name="onboarding_welcome_title">Instagram sin lo que engancha</string>
+    <string name="onboarding_welcome_body">ReelBlocker abre Instagram y oculta los Reels, las Stories que pasan solas de una persona a otra y las publicaciones que no has pedido.</string>
+    <string name="onboarding_welcome_privacy">Todo se queda en tu móvil: ReelBlocker solo se conecta a Instagram y no guarda ni envía nada.</string>
+    <string name="onboarding_profile_title">¿Qué quieres bloquear?</string>
+    <string name="onboarding_profile_body">Empieza con Estricto si dudas. Puedes cambiarlo cuando quieras.</string>
+    <string name="onboarding_change_title">Cómo cambiarlo después</string>
+    <string name="onboarding_change_body">Mantén pulsado el icono de ReelBlocker en tu pantalla de inicio y toca «Ajustes».</string>
+    <string name="onboarding_change_tip">Si arrastras «Ajustes» desde ese menú a la pantalla de inicio, tendrás un icono propio para los ajustes.</string>
+    <string name="onboarding_login_title">Último paso: inicia sesión</string>
+    <string name="onboarding_login_body">Entra con tu usuario o correo y tu contraseña de Instagram. «Iniciar sesión con Facebook» no funciona dentro de ReelBlocker.</string>
+    <string name="onboarding_login_session">La sesión se queda guardada: no tendrás que volver a entrar cada vez.</string>
+
     <string name="no_browser">No hay ningún navegador para abrir el enlace</string>
     <string name="webview_unsupported">Este dispositivo no permite aplicar las reglas antes de que cargue Instagram, así que ReelBlocker no lo abre.\n\nActualiza «Android System WebView» desde Google Play y vuelve a intentarlo.</string>
 </resources>

@@ -25,12 +25,20 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import org.json.JSONObject
+import io.github.hhhhaaarry.reelblocker.settings.BlockSettings
+import io.github.hhhhaaarry.reelblocker.settings.SettingsRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /**
- * Única pantalla de la app: Instagram web a pantalla completa en un WebView propio (C1)
- * con las reglas de shared/ inyectadas al inicio del documento (C2, C3).
+ * Pantalla principal: Instagram web a pantalla completa en un WebView propio (C1)
+ * con las reglas de shared/ inyectadas al inicio del documento (C2, C3). La primera vez
+ * cede el paso al recorrido inicial (OnboardingActivity, R15).
  *
  * Vistas: root (FrameLayout sin márgenes) ⊃ content (apartado de las barras del
  * sistema) ⊃ SwipeRefreshLayout ⊃ WebView. Los vídeos a pantalla completa se ponen
@@ -41,6 +49,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var root: FrameLayout
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var webView: WebView
+    private lateinit var rulesInjector: RulesInjector
     private val fileChooser = FileChooser(this)
 
     // Vídeo a pantalla completa (R9): la vista que da el WebView y cómo avisarle al salir.
@@ -65,6 +74,18 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val repository = SettingsRepository(this)
+        // Blocking read on purpose: Instagram must not open until the user's rules are
+        // known (C5), and the DataStore file is a few bytes in private storage.
+        val (onboardingDone, settings) = runBlocking {
+            repository.onboardingDone.first() to repository.settings.first()
+        }
+        if (!onboardingDone) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+            finish()
+            return
+        }
+
         // Solo en la variante debug: permite inspeccionar el DOM desde chrome://inspect
         // en el Mac para verificar selectores (§0.6). Nunca en la release.
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
@@ -88,10 +109,15 @@ class MainActivity : ComponentActivity() {
         applySystemInsets(content)
         setContentView(root)
 
-        if (!RulesInjector.install(this, webView, rulesConfig(), ::onRulesEvent)) {
+        rulesInjector = RulesInjector(this, webView, ::onRulesEvent)
+        if (!rulesInjector.install(rulesConfig(settings))) {
             showUnsupported()
             return
         }
+        // A launcher that refuses the shortcut must not keep Instagram from opening.
+        runCatching { SettingsActivity.registerShortcut(this) }
+            .onFailure { Log.w(LOG_TAG, "No se pudo registrar el atajo de ajustes", it) }
+        applySettingsChanges(repository)
         configureWebView()
         onBackPressedDispatcher.addCallback(this, backCallback)
         // Added last, so it takes precedence over backCallback while enabled.
@@ -102,15 +128,21 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Configuración para rules.js; el modo diagnóstico (R13) solo en la variante debug. */
+    private fun rulesConfig(settings: BlockSettings) = settings.toRulesConfig(diagnostic = BuildConfig.DEBUG)
+
     /**
-     * Configuración para rules.js (shared/config.schema.json). Hasta que exista la
-     * pantalla de ajustes (R10, fase 2) todas las reglas están activas; el modo
-     * diagnóstico (R13) solo en la variante debug.
+     * Aplica los cambios de los ajustes sin reiniciar (R10). Mientras la pantalla de
+     * ajustes está delante esta Activity está parada; al volver recibe el último valor
+     * y reconfigura la página abierta.
      */
-    private fun rulesConfig(): JSONObject = JSONObject()
-        .put("enabled", true)
-        .put("rules", JSONObject().apply { listOf("R1", "R3", "R4a", "R4b", "R5", "R6").forEach { put(it, true) } })
-        .put("diagnostic", BuildConfig.DEBUG)
+    private fun applySettingsChanges(repository: SettingsRepository) {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                repository.settings.collect { rulesInjector.update(rulesConfig(it)) }
+            }
+        }
+    }
 
     /** Eventos de rules.js. Por ahora solo se registran en debug (adb logcat -s ReelBlocker). */
     private fun onRulesEvent(json: String) {
@@ -271,7 +303,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        webView.destroy()
+        // Not initialized when onCreate redirected to the onboarding.
+        if (::webView.isInitialized) webView.destroy()
         super.onDestroy()
     }
 

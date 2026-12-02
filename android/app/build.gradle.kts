@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // Versión de la app. En CI llega del tag (v0.4.0-beta.2 -> -PappVersion=0.4.0-beta.2);
@@ -81,6 +82,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
     }
 
     compileOptions {
@@ -100,6 +102,17 @@ dependencies {
     implementation("androidx.webkit:webkit:1.14.0")
     // registerForActivityResult, OnBackPressedCallback y enableEdgeToEdge.
     implementation("androidx.activity:activity-ktx:1.10.1")
+    // Pantallas de ajustes y primer arranque (R10, R15) con Jetpack Compose (spec §4).
+    // Versiones de mediados de 2025, compatibles con Kotlin 2.2.
+    implementation(platform("androidx.compose:compose-bom:2025.08.01"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.2")
+    // Ajustes guardados solo en el móvil (R10, N1).
+    implementation("androidx.datastore:datastore-preferences:1.1.7")
     // FileProvider (fotos de la cámara) y WindowInsetsCompat.
     implementation("androidx.core:core-ktx:1.16.0")
     // Deslizar hacia abajo para recargar la home (R9).

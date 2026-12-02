@@ -305,6 +305,30 @@ describe('R5 · feed solo con cuentas seguidas', () => {
   });
 });
 
+describe('R10 · cambios en caliente', () => {
+  // The wrapper calls configure() again on the open page when a setting changes.
+  test('desactivar y volver a activar R5 sin recargar la página', async () => {
+    const page = await open('home-sugerencias', '/');
+    const anyHidden = async () => (await articles(page)).some((a) => !a.contentVisible);
+    assert.equal(await anyHidden(), true);
+    await page.evaluate(() => window.ReelBlocker.configure({ rules: { R5: false } }));
+    await settle(page);
+    assert.equal(await anyHidden(), false);
+    await page.evaluate(() => window.ReelBlocker.configure({ rules: { R5: true } }));
+    await settle(page);
+    assert.equal(await anyHidden(), true);
+  });
+
+  test('apagar el interruptor general muestra el carrusel al momento', async () => {
+    const page = await open('home', '/');
+    const visibleBubbles = () => page.$$eval('[role="button"][aria-label^="Historia de "]',
+      (list) => list.filter((b) => b.checkVisibility({ visibilityProperty: true })).length);
+    assert.equal(await visibleBubbles(), 1);
+    await page.evaluate(() => window.ReelBlocker.configure({ enabled: false }));
+    assert.ok(await visibleBubbles() > 1);
+  });
+});
+
 describe('R6 · Explorar', () => {
   test('la cuadrícula no se ve y el buscador sí', async () => {
     const page = await open('explorar', '/explore/');

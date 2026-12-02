@@ -222,10 +222,10 @@ Todo está pendiente en la nueva arquitectura; el agente actualiza el estado al 
 | R9 Navegación nativa | 1 | Hecho (atrás y enlaces externos desde la fase 0; pull-to-refresh verificado por Harry el 2 dic 2026; pantalla completa no aplica: la web no la ofrece, §9) | Pendiente |
 | R13 Modo diagnóstico y R14 aspecto | 1 | Hecho (R13: eventos en `adb logcat -s ReelBlocker`, verificado el 2 dic 2026. R14: Harry revisó con v0.1.0-beta.3 la línea de las publicaciones ocultas, el texto de Explorar, el de fin del feed y el de mensajes, sin huecos ni solapes) | Pendiente |
 | Fase 1: una semana de uso sin fugas (criterio de §5) | 1 | En curso (del 2 al 9 dic 2026, con v0.1.0-beta.3; Harry avisa si ve contenido que debería estar oculto) | Pendiente |
-| R10 Ajustes por regla | 2 | Pendiente | Pendiente |
+| R10 Ajustes por regla | 2 | En pruebas (v0.2.0-beta.1: pantalla de ajustes desde el atajo del icono, cambios en caliente cubiertos por tests; falta la prueba de Harry en el móvil) | Pendiente |
 | R11 Fricción | 2 | Pendiente | Pendiente |
 | R12 Estadísticas locales | 2 | Pendiente | Pendiente |
-| R15 Primer arranque con perfiles | 2 | Pendiente | Pendiente |
+| R15 Primer arranque con perfiles | 2 | En pruebas (v0.2.0-beta.1: cuatro pasos con elección de perfil; falta la prueba de Harry en el móvil. Pasar después a un perfil más permisivo aún no aplica R11) | Pendiente |
 | R16 Modo notificaciones | 2 | Pendiente | No aplica |
 | R17 Enlaces de instagram.com en la app | 2 | Pendiente | No aplica |
 | Firma, página de descarga e instalación sin ayuda | 2 / 3 | Pendiente | Pendiente |
@@ -331,6 +331,9 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 | (Fase 2, 2 dic 2026, decisión de Harry) «Tu historia» sigue visible incluso en el nivel más estricto | N5 y R2: la Story propia y la subida de Stories deben funcionar siempre |
 | (Fase 2, 2 dic 2026, decisión de Harry) R4 se configura en dos partes: R4a (sección y pestaña Reels) y R4b (Reels encadenados de otras cuentas) | Harry quiere poder bloquear una cosa sin la otra |
 | (Fase 2, 2 dic 2026, decisión de Harry) Perfil Equilibrado: R3, R4a, R4b, R5 y R6 (carrusel visible, sin pasar de un perfil a otro), en lugar de carrusel y Stories libres | Corta el encadenado de Stories sin quitarlas. Resuelve la pregunta abierta sobre si Equilibrado debía incluir R3 |
+| (Fase 2, 3 dic 2026) Los ajustes se abren con el atajo «Ajustes» al mantener pulsado el icono de la app (elección de Harry), y el primer arranque lo explica con un dibujo. El atajo es dinámico y la pantalla vive en su propia tarea, sin exportar | Los atajos estáticos exigen el applicationId, que cambia en la variante debug. Con tarea propia, el launcher no cierra el WebView al abrir el atajo; sin exportar, ninguna otra app puede abrir los ajustes |
+| (Fase 2, 3 dic 2026) Quien actualiza desde la fase 1 ve el primer arranque una vez, con Estricto preseleccionado; los ajustes ausentes valen lo que en Estricto | C5: ante la duda, el perfil más restrictivo. Así nadie pierde bloqueos al actualizar |
+| (Fase 2, 3 dic 2026) Hasta que exista R11, relajar una regla en los ajustes es inmediato. Por eso los ajustes solo salen en betas: no habrá estable con ajustes sin la fricción de R11 | R11 es el siguiente paso de la fase 2; los amigos no deben poder desactivar el bloqueo sin espera |
 
 **Preguntas abiertas** (el agente no las resuelve por su cuenta):
 

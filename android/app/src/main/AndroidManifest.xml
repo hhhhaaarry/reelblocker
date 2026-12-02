@@ -36,6 +36,21 @@
             </intent-filter>
         </activity>
 
+        <!-- Primer arranque (R15). Solo la abre MainActivity. -->
+        <activity
+            android:name=".OnboardingActivity"
+            android:exported="false" />
+
+        <!-- Ajustes (R10), desde el atajo «Ajustes» del icono. Los atajos pueden abrir
+             Activities no exportadas, así ninguna otra app puede abrir esta pantalla.
+             Tarea propia: el launcher limpia la tarea del atajo y así no cierra Instagram. -->
+        <activity
+            android:name=".SettingsActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/settings_title"
+            android:taskAffinity="${applicationId}.settings" />
+
         <!-- Comparte con la app de cámara el archivo temporal donde guarda la foto o el
              vídeo (R7). Solo expone la carpeta cache/camera/. -->
         <provider
