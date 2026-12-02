@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema claro/oscuro según el sistema y sin barra de título: Instagram ocupa toda la
+         pantalla. El WebView pasa el modo a la web con prefers-color-scheme. -->
+    <style name="Theme.ReelBlocker" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

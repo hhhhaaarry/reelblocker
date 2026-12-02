@@ -1,3 +1,4 @@
+import javax.inject.Inject
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -48,6 +49,7 @@ android {
         versionCode = versionCodeFor(appVersion)
         // Igual que el tag sin la "v": Obtainium compara ambos para detectar versiones.
         versionName = appVersion
+        manifestPlaceholders["appLabel"] = "@string/app_name"
     }
 
     signingConfigs {
@@ -63,6 +65,12 @@ android {
     }
 
     buildTypes {
+        // La variante debug es otra app ("ReelBlocker debug"): convive con la release de
+        // Obtainium (firmas distintas) y permite inspeccionar el WebView desde el Mac.
+        debug {
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "@string/app_name_debug"
+        }
         release {
             isMinifyEnabled = false
             // Sin keystore (build local) el APK de release sale sin firmar; el workflow
@@ -84,5 +92,49 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+dependencies {
+    // addDocumentStartJavaScript y addWebMessageListener (spec §4).
+    implementation("androidx.webkit:webkit:1.14.0")
+    // registerForActivityResult, OnBackPressedCallback y enableEdgeToEdge.
+    implementation("androidx.activity:activity-ktx:1.10.1")
+    // FileProvider (fotos de la cámara) y WindowInsetsCompat.
+    implementation("androidx.core:core-ktx:1.16.0")
+}
+
+/**
+ * Copia las reglas de shared/ a los assets de la app en cada compilación (spec §4).
+ * Las copias viven en build/ y nunca se editan: la única fuente es shared/ (C2).
+ */
+abstract class CopySharedRulesTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sharedFiles: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystem: FileSystemOperations
+
+    @TaskAction
+    fun copy() {
+        fileSystem.sync {
+            from(sharedFiles)
+            into(outputDir.dir("shared"))
+        }
+    }
+}
+
+val copySharedRules = tasks.register<CopySharedRulesTask>("copySharedRules") {
+    val sharedDir = rootProject.layout.projectDirectory.dir("../shared")
+    sharedFiles.from(sharedDir.file("rules.css"), sharedDir.file("rules.js"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copySharedRules, CopySharedRulesTask::outputDir)
     }
 }

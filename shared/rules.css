@@ -1,7 +1,17 @@
 /*
  * ReelBlocker · reglas CSS compartidas por Android e iOS (C2).
  * Se inyecta al inicio del documento para ocultar antes del primer pintado (C3).
- *
- * Vacío en la fase de preparación: R1 llega en la fase 0; el resto, en la fase 1.
- * Cada selector irá con su fecha de verificación (C4) y su entrada en docs/selectors.md.
+ * Cada selector va con su fecha de verificación (C4) y su entrada en docs/selectors.md.
+ */
+
+/* Marca de inyección: no oculta nada. Sirve para comprobar desde el inspector que el
+   archivo llega al inicio del documento (fase 0, tarea 4). */
+:root {
+  --reelblocker-rules: loaded;
+}
+
+/*
+ * R1 · Carrusel de Stories de la home salvo "Tu historia".
+ * PENDIENTE: aún no hay selectores porque no se ha observado el DOM real del carrusel
+ * con la sesión iniciada (§0.6). Se añaden en cuanto haya una captura.
  */

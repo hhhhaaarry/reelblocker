@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ReelBlocker</string>
-    <string name="placeholder_message">ReelBlocker %1$s\n\nApp vacía de la fase de preparación.</string>
+    <string name="app_name_debug">ReelBlocker debug</string>
+
+    <!-- Selector de archivos para subir contenido (R7) -->
+    <string name="file_chooser_title">Añadir archivo</string>
+    <string name="file_chooser_gallery">Elegir de la galería</string>
+    <string name="file_chooser_photo">Hacer una foto</string>
+    <string name="file_chooser_video">Grabar un vídeo</string>
+    <string name="file_chooser_no_app">No hay ninguna app instalada para hacer esto</string>
+
+    <string name="no_browser">No hay ningún navegador para abrir el enlace</string>
+    <string name="webview_unsupported">Este dispositivo no permite aplicar las reglas antes de que cargue Instagram, así que ReelBlocker no lo abre.\n\nActualiza «Android System WebView» desde Google Play y vuelve a intentarlo.</string>
 </resources>
