@@ -8,6 +8,8 @@ Estado: **fase 2** (app completa en Android). La especificación completa está 
 
 ## Qué hace
 
+Con el perfil **Estricto**, el que viene marcado:
+
 | Se oculta | Sigue funcionando |
 |---|---|
 | Las Stories de otras cuentas en la parte de arriba de la home | Tu propia Story («Tu historia») y subir Stories |
@@ -17,6 +19,8 @@ Estado: **fase 2** (app completa en Android). La especificación completa está 
 | | Mensajes, notificaciones y publicar fotos, Stories y Reels |
 
 Las Stories de una cuenta se pueden ver entrando en su perfil y tocando su foto.
+
+Cada bloqueo se puede activar o desactivar en los ajustes (ver [Cambiar qué se bloquea](#cambiar-qué-se-bloquea)).
 
 ## Instalar en Android
 
@@ -82,8 +86,43 @@ Si quieres comprobarlo a mano, en la lista de aplicaciones de Obtainium desliza 
 
 ### Primer uso
 
-1. Abre **ReelBlocker** e inicia sesión con tu **usuario (o correo) y contraseña** de Instagram. «Iniciar sesión con Facebook» no funciona dentro de la app.
-2. La sesión se queda guardada: no tendrás que volver a entrar al cerrar la app ni al actualizar.
+1. Abre **ReelBlocker**. La primera vez (y también la primera vez tras actualizar desde una versión anterior a la 0.2.0) sale una presentación de cuatro pantallas:
+   1. Qué hace la app.
+   2. **Qué quieres bloquear:** elige un perfil (ver la tabla de abajo). Si dudas, deja **Estricto**.
+   3. Cómo cambiarlo después.
+   4. Consejos para iniciar sesión. Toca **Empezar**.
+2. Inicia sesión con tu **usuario (o correo) y contraseña** de Instagram. «Iniciar sesión con Facebook» no funciona dentro de la app. Si ya tenías la sesión iniciada, sigue iniciada.
+3. La sesión se queda guardada: no tendrás que volver a entrar al cerrar la app ni al actualizar.
+
+### Cambiar qué se bloquea
+
+1. En la pantalla de inicio del móvil, **mantén pulsado el icono de ReelBlocker** hasta que salga un menú.
+2. Toca **Ajustes**.
+3. Cambia lo que quieras. Se guarda solo, no hay botón de guardar.
+4. Toca la flecha de atrás (o el gesto de atrás) para volver a Instagram: los cambios se aplican al momento, sin reiniciar.
+
+Truco: si arrastras **Ajustes** desde ese menú a la pantalla de inicio, tendrás un icono propio para los ajustes.
+
+**Perfiles**
+
+| Perfil | Qué bloquea |
+|---|---|
+| **Estricto** (recomendado) | Todo lo de la tabla de arriba |
+| **Equilibrado** | Lo mismo, pero ves el carrusel de Stories de arriba. Al terminar las Stories de alguien vuelves al inicio en vez de pasar solo a las de la siguiente persona |
+| **Personalizado** | Eliges cada cosa por separado |
+
+**Opciones de Personalizado**
+
+- **Stories de otras cuentas**, en tres niveles:
+  - *Ocultar el carrusel*: solo ves «Tu historia».
+  - *Carrusel sin saltos*: ves el carrusel, pero no se pasa solo de una persona a otra.
+  - *Sin límites*: como en Instagram.
+- **Pestaña Reels**: quita el botón de Reels y cierra esa sección si llegas a ella.
+- **Reels encadenados**: al abrir un Reel (también desde un mensaje) no pasas a Reels de otras cuentas.
+- **Sugerencias y anuncios**: en el inicio solo ves publicaciones de cuentas que sigues.
+- **Cuadrícula de Explorar**: oculta las publicaciones de la lupa; el buscador sigue funcionando.
+
+Arriba del todo está **ReelBlocker activo**: si lo apagas, ves Instagram sin ningún bloqueo hasta que lo vuelvas a encender. «Tu historia», los mensajes, tu perfil, la búsqueda y subir contenido nunca se bloquean.
 
 ### Si ves algo que no debería verse
 
