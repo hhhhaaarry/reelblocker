@@ -45,6 +45,26 @@
 }
 
 /*
+ * R4 · Reels de otras cuentas al abrir un Reel recibido por mensaje.
+ * Verificado el 2 dic 2026: la URL no cambia (/direct/t/<id>/), así que rules.js marca
+ * cada Reel de la lista deslizable que no es de la cuenta del Reel enviado.
+ */
+:root[data-rb-route="direct"]:not([data-rb-off~="R4"]):not([data-rb-off~="all"])
+  [data-reelblocker="hidden-r4"] {
+  display: none !important;
+}
+:root[data-rb-route="direct"]:not([data-rb-off~="R4"]):not([data-rb-off~="all"])
+  [data-reelblocker-reel-list]::before {
+  content: "ReelBlocker oculta los Reels de otras cuentas.";
+  display: block;
+  padding: 24px 16px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  opacity: 0.55;
+}
+
+/*
  * R5 · Feed solo con cuentas seguidas.
  * Verificado el 2 dic 2026: cada publicación del feed es un <article>. En la home, toda
  * publicación está oculta hasta que rules.js la marca data-reelblocker="ok" (cuenta

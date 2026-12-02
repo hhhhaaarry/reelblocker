@@ -367,6 +367,40 @@ describe('R4 · navegación por Reels', () => {
     await waitForPath(page, '/direct/inbox/');
   });
 
+  test('un Reel abierto desde mensajes se ve, pero no la lista de Reels de otras cuentas', async () => {
+    const page = await open('mensajes-reel', '/direct/t/THREAD1/');
+    const reels = await page.$$eval('video', (list) => list.map((v) => v.checkVisibility()));
+    assert.equal(reels.length, 15);
+    assert.deepEqual(reels, [true, ...Array(14).fill(false)]);
+    const note = await page.$eval('[data-reelblocker-reel-list]', (l) => getComputedStyle(l, '::before').content);
+    assert.match(note, /otras cuentas/);
+    // The chat itself (composer, header) stays usable (N5).
+    assert.equal(await page.$eval('svg[aria-label="Añadir foto o vídeo"]', (s) => s.closest('div').checkVisibility()), true);
+    const events = await page.evaluate(() => window.__events);
+    assert.ok(events.some((e) => e.rule === 'R4' && e.reason === 'reel-other-account-in-messages'));
+  });
+
+  test('en esa lista, los Reels de la misma cuenta que el enviado sí se ven', async () => {
+    const page = await open('mensajes-reel', '/direct/t/THREAD1/');
+    await page.evaluate(() => {
+      const second = document.querySelectorAll('video')[1];
+      // Make the second Reel's author the same as the sent one's.
+      const sentOwner = document.querySelector('a[href$="/reels/"]').getAttribute('href');
+      let item = second;
+      while (item.parentElement.getElementsByTagName('video').length === 1) item = item.parentElement;
+      item.querySelectorAll('a[href$="/reels/"]').forEach((a) => a.setAttribute('href', sentOwner));
+    });
+    await settle(page);
+    const reels = await page.$$eval('video', (list) => list.map((v) => v.checkVisibility()));
+    assert.deepEqual(reels.slice(0, 3), [true, true, false]);
+  });
+
+  test('con R4 desactivada se ve la lista de Reels de mensajes', async () => {
+    const page = await open('mensajes-reel', '/direct/t/THREAD1/', { config: { rules: { R4: false } } });
+    const reels = await page.$$eval('video', (list) => list.filter((v) => v.checkVisibility()).length);
+    assert.equal(reels, 15);
+  });
+
   test('con R4 desactivada no se bloquea la sección Reels', async () => {
     const page = await open('home', '/', { config: { rules: { R4: false } } });
     await page.evaluate(() => history.pushState({}, '', '/reels/REEL1/'));

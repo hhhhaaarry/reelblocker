@@ -22,6 +22,7 @@ npm test
 | `reels.html` | Pestaña Reels | `/reels/REEL1/` |
 | `explorar.html` | Cuadrícula de Explorar | `/explore/` |
 | `mensajes.html` | Bandeja de mensajes (modo estricto) | `/direct/inbox/` |
+| `mensajes-reel.html` | Reel recibido abierto en el chat, con la lista de Reels de otras cuentas (estricto) | `/direct/t/THREAD1/` |
 
 ## Capturar una pantalla nueva
 

@@ -184,7 +184,7 @@
       viewer = null;
     }
 
-    if (next.kind === 'home') scheduleFeedScan();
+    scheduleScans();
     scheduleExpectations();
     return false;
   }
@@ -312,6 +312,89 @@
   }
 
   // ---------------------------------------------------------------------------
+  // R4 · Reels abiertos desde mensajes
+  // ---------------------------------------------------------------------------
+
+  /*
+   * Verificado el 2 dic 2026 (fixture mensajes-reel): al abrir un Reel recibido, la URL
+   * sigue en /direct/t/<id>/ y Instagram monta en una <section> el Reel enviado y, a
+   * continuación, una lista de Reels de otras cuentas por la que se desliza. Cada Reel
+   * es el ancestro más alto que contiene un solo <video> y lleva el enlace de su autor
+   * /<cuenta>/reels/. Se ocultan los de la lista que no sean de la cuenta del Reel
+   * enviado; sin autor reconocible, también (C5).
+   */
+  var REEL_OWNER_HREF = /^\/([^\/?#]+)\/reels\/$/;
+  var reelScanQueued = false;
+
+  function reelItemOf(video) {
+    var item = video;
+    while (item.parentElement && item.parentElement !== document.body &&
+      item.parentElement.getElementsByTagName('video').length === 1) {
+      item = item.parentElement;
+    }
+    return item;
+  }
+
+  function reelOwnerOf(item) {
+    var links = item.querySelectorAll('a[href$="/reels/"]');
+    for (var i = 0; i < links.length; i++) {
+      var m = REEL_OWNER_HREF.exec(links[i].getAttribute('href'));
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  function scanReelLists() {
+    reelScanQueued = false;
+    if (current.kind !== 'direct' || !document.body) return;
+    var on = isOn('R4');
+    var videos = document.body.getElementsByTagName('video');
+    var items = [];
+    for (var i = 0; i < videos.length; i++) {
+      var it = reelItemOf(videos[i]);
+      if (items.indexOf(it) < 0) items.push(it);
+    }
+    // Reels that share a parent form a swipeable list; a lone Reel is the one opened.
+    var countByParent = new Map();
+    items.forEach(function (it) {
+      countByParent.set(it.parentElement, (countByParent.get(it.parentElement) || 0) + 1);
+    });
+    var openedOwner = null;
+    var openedSeen = false;
+    items.forEach(function (it) {
+      var owner = reelOwnerOf(it);
+      var inList = countByParent.get(it.parentElement) > 1;
+      var allowed;
+      if (!inList) {
+        openedOwner = owner;
+        openedSeen = true;
+        allowed = true;
+      } else if (!openedSeen) {
+        // A list with no lone Reel before it: the first one is the Reel that was opened.
+        openedOwner = owner;
+        openedSeen = true;
+        allowed = true;
+      } else {
+        allowed = !!owner && owner === openedOwner;
+      }
+      var hidden = it.getAttribute('data-reelblocker') === 'hidden-r4';
+      if (on && !allowed && !hidden) {
+        it.setAttribute('data-reelblocker', 'hidden-r4');
+        it.parentElement.setAttribute('data-reelblocker-reel-list', 'true');
+        blocked('R4', 'reel-other-account-in-messages');
+      } else if ((!on || allowed) && hidden) {
+        it.removeAttribute('data-reelblocker');
+      }
+    });
+  }
+
+  function scheduleReelScan() {
+    if (reelScanQueued) return;
+    reelScanQueued = true;
+    (window.requestAnimationFrame || setTimeout)(scanReelLists);
+  }
+
+  // ---------------------------------------------------------------------------
   // R13 · Diagnóstico: avisa si una regla no encuentra lo que espera
   // ---------------------------------------------------------------------------
 
@@ -348,12 +431,16 @@
   // before Instagram renders anything.
   onRoute(current, 'initial', null);
 
-  var feedObserver = new MutationObserver(function () {
+  function scheduleScans() {
     if (current.kind === 'home') scheduleFeedScan();
-  });
+    else if (current.kind === 'direct') scheduleReelScan();
+  }
+
+  var domObserver = new MutationObserver(scheduleScans);
   withRoot(function (root) {
-    feedObserver.observe(root, { childList: true, subtree: true });
-    if (current.kind === 'home') scheduleFeedScan();
+    // href too: a recycled node can change author without adding or removing nodes.
+    domObserver.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+    scheduleScans();
   });
 
   window.ReelBlocker = {
@@ -366,7 +453,7 @@
         config.rules[id] = !(next.rules && next.rules[id] === false);
       });
       applyConfigToDom();
-      scheduleFeedScan();
+      scheduleScans();
       scheduleExpectations();
     },
     /** Tipo de pantalla actual (tests y diagnóstico). */
