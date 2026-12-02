@@ -210,9 +210,9 @@ Todo está pendiente en la nueva arquitectura; el agente actualiza el estado al 
 | Elemento | Fase | Android | iOS |
 |---|---|---|---|
 | Repositorio, keystore y flujo de releases con Obtainium | Prep. | Hecho (v0.0.1-beta.1 instalada con Obtainium el 2 dic 2026; la primera actualización se comprueba con la primera beta de la fase 0) | No aplica |
-| Envoltorio con WebView, sesión persistente | 0 | En curso | Pendiente |
-| R1 Carrusel salvo "Tu historia" | 0 | Pendiente | Pendiente |
-| R7 Subir contenido | 0 | En curso | Pendiente |
+| Envoltorio con WebView, sesión persistente | 0 | Hecho (v0.0.2-beta.1: inicio de sesión con usuario y contraseña y sesión tras cerrar la app, verificado por Harry el 2 dic 2026) | Pendiente |
+| R1 Carrusel salvo "Tu historia" | 0 | En curso (inyección de rules.css lista; faltan selectores verificados) | Pendiente |
+| R7 Subir contenido | 0 | Parcial (v0.0.2-beta.1: foto en el feed desde la galería y Story con la cámara, verificado por Harry el 2 dic 2026; falta el Reel y el resto de combinaciones, fase 1) | Pendiente |
 | R2 Story propia | 1 | Pendiente | Pendiente |
 | R3 Stories sin salto de usuario | 1 | Pendiente | Pendiente |
 | R4 Reels sin pestaña ni scroll | 1 | Pendiente | Pendiente |
@@ -310,12 +310,13 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 | (Fase 0) La cámara se abre con la app de cámara del sistema y la galería con el selector del sistema; la app no pide CAMERA ni permisos de almacenamiento. Los archivos temporales de la cámara se borran al arrancar la app | Mínimos permisos posibles en Android 16 y N2. No se usa `getUserMedia` (la cámara dentro de la web queda denegada) |
 | (Fase 0) Si el WebView no permite inyectar al inicio del documento, la app no abre Instagram y muestra un aviso | C3 y C5: las reglas llegarían tarde y el contenido bloqueado se vería un instante |
 | (Fase 0) La variante debug es otra app (`io.github.hhhhaaarry.reelblocker.debug`, «ReelBlocker debug») con depuración remota del WebView; la release nunca la activa | Convive con la release de Obtainium (firmas distintas) y permite observar el DOM real desde el Mac para verificar selectores (§0.6) |
+| (Fase 0, 2 dic 2026) Decisión de viabilidad: se continúa con el WebView | En v0.0.2-beta.1 Harry inició sesión, la sesión sobrevivió a cerrar la app, publicó una foto desde la galería y una Story con la cámara, y la fluidez le pareció aceptable. La fase 0 sigue abierta hasta verificar R1 |
 
 **Preguntas abiertas** (el agente no las resuelve por su cuenta):
 
 - [ ] ¿El amigo usa Android o iPhone? Si usa iPhone, la fase 3 puede ir antes que la 2.
 - [ ] ¿Instagram web ofrece una URL que abra directamente el feed de cuentas seguidas? Si existe y funciona, `R5` puede apoyarse en ella.
-- [ ] ¿La web móvil permite subir Stories y Reels, o solo publicaciones? Se responde en la fase 0.
+- [ ] ¿La web móvil permite subir Stories y Reels, o solo publicaciones? Publicaciones y Stories sí (2 dic 2026, v0.0.2-beta.1); Reels sin probar.
 - [ ] Espera de la fricción: ¿10 minutos por defecto es adecuado?
 - [x] ¿Se publica el código como abierto? Sí: el repositorio es público desde el 2 dic 2026 (ver decisiones). Falta elegir licencia.
 - [ ] Nombre e icono de la app, sin usar marcas de Meta.
