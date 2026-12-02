@@ -321,6 +321,7 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 | (Fase 1) Los eventos de rules.js solo llevan regla y motivo (nunca URL, cuenta ni texto) y, hasta la fase 2, solo se registran en el log de la variante debug | N2. Las estadísticas de R12 llegan en la fase 2 |
 | (Fase 1) Pull-to-refresh solo en la home (`/`) y solo con la página arriba del todo | En otras pantallas el gesto de deslizar es de Instagram (Stories, mensajes) |
 | (Fase 1) Tests de `shared/` con Chromium (playwright-core) sobre capturas anonimizadas; WebKit se añadirá en la fase 3 | Es el motor del WebView de Android; las capturas no contienen contenido del usuario (N2) |
+| (Fase 1, 2 dic 2026, decisión de Harry) Icono: marco cuadrado redondeado blanco con una barra diagonal sobre fondo negro, con versión monocroma para los iconos temáticos | Diseño de Harry. Una primera versión con el glifo de cámara de Instagram y su degradado se descartó por la regla de no usar marcas de Meta; la definitiva quita el objetivo y el punto y queda como forma genérica |
 
 **Preguntas abiertas** (el agente no las resuelve por su cuenta):
 
@@ -329,7 +330,7 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 - [ ] ¿La web móvil permite subir Stories y Reels, o solo publicaciones? Publicaciones y Stories sí (2 dic 2026, v0.0.2-beta.1); Reels sin probar.
 - [ ] Espera de la fricción: ¿10 minutos por defecto es adecuado?
 - [x] ¿Se publica el código como abierto? Sí: el repositorio es público desde el 2 dic 2026 (ver decisiones). Falta elegir licencia.
-- [ ] Nombre e icono de la app, sin usar marcas de Meta.
+- [ ] Nombre e icono de la app, sin usar marcas de Meta. Icono resuelto el 2 dic 2026 (ver decisiones); falta el nombre.
 - [ ] ¿Cuántos interesados usan iPhone? Decide si basta Ad Hoc (100 dispositivos) o hay que intentar TestFlight desde el principio.
 - [ ] Perfil Equilibrado: ¿R4, R5 y R6 es la combinación adecuada, o debería incluir R3?
 - [ ] R16: verificar en la fase 2 qué datos trae cada notificación de Instagram para decidir a qué sección abrir (mensajes, comentarios, likes).
