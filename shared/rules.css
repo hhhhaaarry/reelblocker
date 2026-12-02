@@ -12,6 +12,14 @@
 
 /*
  * R1 · Carrusel de Stories de la home salvo "Tu historia".
- * PENDIENTE: aún no hay selectores porque no se ha observado el DOM real del carrusel
- * con la sesión iniciada (§0.6). Se añaden en cuanto haya una captura.
+ * Verificado el 2 dic 2026 (Instagram web en español, WebView de Android 16; ver
+ * docs/selectors.md). Cada burbuja es div[role="button"] con
+ * aria-label="Historia de <usuario>, vista|no vista", y "Tu historia" es siempre la
+ * primera del grupo. Se ocultan todas las demás.
+ * El :has() limita la regla a grupos con al menos dos burbujas seguidas (el carrusel),
+ * para no tocar un halo suelto de Story en un perfil (R2, R3).
  */
+div:has(> [role="button"][aria-label^="Historia de "] + [role="button"][aria-label^="Historia de "])
+  > [role="button"][aria-label^="Historia de "]:not(:first-child) {
+  display: none !important;
+}

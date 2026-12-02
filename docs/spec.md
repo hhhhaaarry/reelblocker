@@ -211,7 +211,7 @@ Todo está pendiente en la nueva arquitectura; el agente actualiza el estado al 
 |---|---|---|---|
 | Repositorio, keystore y flujo de releases con Obtainium | Prep. | Hecho (v0.0.1-beta.1 instalada con Obtainium el 2 dic 2026; la primera actualización se comprueba con la primera beta de la fase 0) | No aplica |
 | Envoltorio con WebView, sesión persistente | 0 | Hecho (v0.0.2-beta.1: inicio de sesión con usuario y contraseña y sesión tras cerrar la app, verificado por Harry el 2 dic 2026) | Pendiente |
-| R1 Carrusel salvo "Tu historia" | 0 | En curso (inyección de rules.css lista; faltan selectores verificados) | Pendiente |
+| R1 Carrusel salvo "Tu historia" | 0 | En curso (selector verificado el 2 dic 2026 en v0.0.3-beta.1; falta que Harry confirme que no parpadea y que «Tu historia» responde) | Pendiente |
 | R7 Subir contenido | 0 | Parcial (v0.0.2-beta.1: foto en el feed desde la galería y Story con la cámara, verificado por Harry el 2 dic 2026; falta el Reel y el resto de combinaciones, fase 1) | Pendiente |
 | R2 Story propia | 1 | Pendiente | Pendiente |
 | R3 Stories sin salto de usuario | 1 | Pendiente | Pendiente |
