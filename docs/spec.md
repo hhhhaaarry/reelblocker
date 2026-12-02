@@ -212,14 +212,14 @@ Todo está pendiente en la nueva arquitectura; el agente actualiza el estado al 
 | Repositorio, keystore y flujo de releases con Obtainium | Prep. | Hecho (v0.0.1-beta.1 instalada con Obtainium el 2 dic 2026; actualización v0.0.2-beta.1 → v0.0.3-beta.1 desde Obtainium sin desinstalar y sin perder la sesión, verificado por Harry el 2 dic 2026) | No aplica |
 | Envoltorio con WebView, sesión persistente | 0 | Hecho (v0.0.2-beta.1: inicio de sesión con usuario y contraseña y sesión tras cerrar la app, verificado por Harry el 2 dic 2026) | Pendiente |
 | R1 Carrusel salvo "Tu historia" | 0 | Hecho (2 dic 2026, verificado por Harry en la variante debug con el mismo rules.css que v0.0.3-beta.1: no parpadea y «Tu historia» responde desde la home y el perfil; límites en docs/selectors.md) | Pendiente |
-| R7 Subir contenido | 0 | Parcial (v0.0.2-beta.1: foto en el feed desde la galería y Story con la cámara, verificado por Harry el 2 dic 2026; falta el Reel y el resto de combinaciones, fase 1) | Pendiente |
+| R7 Subir contenido | 0 | Hecho (foto en el feed desde la galería y Story con la cámara con v0.0.2-beta.1; Reel con v0.1.0-beta.3, verificado por Harry el 2 dic 2026) | Pendiente |
 | R2 Story propia | 1 | Hecho (2 dic 2026: «Tu historia» abre la Story propia desde la home y el perfil y se publicó una Story con la cámara, verificado por Harry; el test «story-propia» comprueba que las reglas de la fase 1 no ocultan nada en su visor) | Pendiente |
 | R3 Stories sin salto de usuario | 1 | Hecho (2 dic 2026, Harry en la variante debug: la Story abierta desde el aro del perfil vuelve al perfil al acabar. Instagram no encadenó otra cuenta, así que el bloqueo no actuó; ese caso solo está cubierto por los tests) | Pendiente |
 | R4 Reels sin pestaña ni scroll | 1 | Hecho (2 dic 2026: icono oculto y `/reels/` vuelve a la home, por CDP; un Reel abierto desde un perfil se ve como publicación suelta sin pasar a otro; desde mensajes, los Reels de otras cuentas se ocultan, verificado por Harry tras el arreglo `c8ae111`. Pasar entre Reels de la misma cuenta solo con tests) | Pendiente |
 | R5 Feed solo de cuentas seguidas | 1 | Hecho (2 dic 2026, Harry en la variante debug: sin anuncios ni «Seguir»; tras «Estás al día» no queda nada y, quieto 20 s, no se cargan más publicaciones) | Pendiente |
 | R6 Explorar sin cuadrícula | 1 | Hecho (2 dic 2026, Harry en la variante debug: sin cuadrícula; la búsqueda muestra resultados y abre perfiles) | Pendiente |
 | R8 Mensajes | 1 | Hecho (2 dic 2026, Harry con v0.1.0-beta.3: se leen y envían mensajes; un Reel recibido se abre sin pasar a Reels de otras cuentas) | Pendiente |
-| R9 Navegación nativa | 1 | Parcial (atrás y enlaces externos desde la fase 0; pull-to-refresh verificado por Harry el 2 dic 2026; falta el vídeo a pantalla completa) | Pendiente |
+| R9 Navegación nativa | 1 | Hecho (atrás y enlaces externos desde la fase 0; pull-to-refresh verificado por Harry el 2 dic 2026; pantalla completa implementada y sin verificar por decisión de Harry, §9) | Pendiente |
 | R13 Modo diagnóstico y R14 aspecto | 1 | Hecho (R13: eventos en `adb logcat -s ReelBlocker`, verificado el 2 dic 2026. R14: Harry revisó con v0.1.0-beta.3 la línea de las publicaciones ocultas, el texto de Explorar, el de fin del feed y el de mensajes, sin huecos ni solapes) | Pendiente |
 | Fase 1: una semana de uso sin fugas (criterio de §5) | 1 | En curso (del 2 al 9 dic 2026, con v0.1.0-beta.3; Harry avisa si ve contenido que debería estar oculto) | Pendiente |
 | R10 Ajustes por regla | 2 | Pendiente | Pendiente |
@@ -323,6 +323,7 @@ Plan recomendado para iOS: empezar con Ad Hoc para la primera tanda e intentar T
 | (Fase 1) Pull-to-refresh solo en la home (`/`) y solo con la página arriba del todo | En otras pantallas el gesto de deslizar es de Instagram (Stories, mensajes) |
 | (Fase 1) Tests de `shared/` con Chromium (playwright-core) sobre capturas anonimizadas; WebKit se añadirá en la fase 3 | Es el motor del WebView de Android; las capturas no contienen contenido del usuario (N2) |
 | (Fase 1, 2 dic 2026, decisión de Harry) Icono: marco cuadrado redondeado blanco con una barra diagonal sobre fondo negro, con versión monocroma para los iconos temáticos | Diseño de Harry. Una primera versión con el glifo de cámara de Instagram y su degradado se descartó por la regla de no usar marcas de Meta; la definitiva quita el objetivo y el punto y queda como forma genérica |
+| (Fase 1, 2 dic 2026, decisión de Harry) R9: el vídeo a pantalla completa no se verifica en el móvil | Está implementado (`onShowCustomView`), pero Harry decide no probarlo; en la web de Instagram no es habitual encontrar vídeos con ese botón. Si alguna vez falla, se trata como un fallo de R9 |
 
 **Preguntas abiertas** (el agente no las resuelve por su cuenta):
 
