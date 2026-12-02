@@ -102,6 +102,8 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
     // FileProvider (fotos de la cámara) y WindowInsetsCompat.
     implementation("androidx.core:core-ktx:1.16.0")
+    // Deslizar hacia abajo para recargar la home (R9).
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
 }
 
 /**

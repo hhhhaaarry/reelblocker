@@ -5,7 +5,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
@@ -20,22 +22,43 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import org.json.JSONObject
 
 /**
  * Única pantalla de la app: Instagram web a pantalla completa en un WebView propio (C1)
  * con las reglas de shared/ inyectadas al inicio del documento (C2, C3).
+ *
+ * Vistas: root (FrameLayout sin márgenes) ⊃ content (apartado de las barras del
+ * sistema) ⊃ SwipeRefreshLayout ⊃ WebView. Los vídeos a pantalla completa se ponen
+ * encima de todo, en root.
  */
 class MainActivity : ComponentActivity() {
 
+    private lateinit var root: FrameLayout
+    private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var webView: WebView
     private val fileChooser = FileChooser(this)
+
+    // Vídeo a pantalla completa (R9): la vista que da el WebView y cómo avisarle al salir.
+    private var fullscreenView: View? = null
+    private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
 
     // Atrás recorre el historial del WebView; en la primera pantalla se desactiva y
     // Android hace lo normal (salir de la app).
     private val backCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             if (webView.canGoBack()) webView.goBack()
+        }
+    }
+
+    // Con un vídeo a pantalla completa, atrás solo sale de la pantalla completa.
+    private val fullscreenBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            hideFullscreen()
         }
     }
 
@@ -48,21 +71,50 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) fileChooser.clearCapturedFiles()
 
         webView = WebView(this)
-        val container = FrameLayout(this)
-        container.addView(webView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        applySystemInsets(container)
-        setContentView(container)
+        swipeRefresh = SwipeRefreshLayout(this).apply {
+            addView(webView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            isEnabled = false
+            setOnRefreshListener { webView.reload() }
+            // A pull only refreshes when the page is already at the top (SIN VERIFICAR
+            // en el móvil: Instagram debe desplazar el documento y no un div interior).
+            setOnChildScrollUpCallback { _, _ -> webView.canScrollVertically(-1) }
+        }
+        val content = FrameLayout(this).apply {
+            addView(swipeRefresh, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        }
+        root = FrameLayout(this).apply {
+            addView(content, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        }
+        applySystemInsets(content)
+        setContentView(root)
 
-        if (!RulesInjector.install(this, webView)) {
-            showUnsupported(container)
+        if (!RulesInjector.install(this, webView, rulesConfig(), ::onRulesEvent)) {
+            showUnsupported()
             return
         }
         configureWebView()
         onBackPressedDispatcher.addCallback(this, backCallback)
+        // Added last, so it takes precedence over backCallback while enabled.
+        onBackPressedDispatcher.addCallback(this, fullscreenBackCallback)
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl("${RulesInjector.INSTAGRAM_ORIGIN}/")
         }
+    }
+
+    /**
+     * Configuración para rules.js (shared/config.schema.json). Hasta que exista la
+     * pantalla de ajustes (R10, fase 2) todas las reglas están activas; el modo
+     * diagnóstico (R13) solo en la variante debug.
+     */
+    private fun rulesConfig(): JSONObject = JSONObject()
+        .put("enabled", true)
+        .put("rules", JSONObject().apply { listOf("R1", "R3", "R4", "R5", "R6").forEach { put(it, true) } })
+        .put("diagnostic", BuildConfig.DEBUG)
+
+    /** Eventos de rules.js. Por ahora solo se registran en debug (adb logcat -s ReelBlocker). */
+    private fun onRulesEvent(json: String) {
+        if (BuildConfig.DEBUG) Log.i(LOG_TAG, json)
     }
 
     private fun configureWebView() {
@@ -93,12 +145,18 @@ class MainActivity : ComponentActivity() {
 
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 backCallback.isEnabled = view.canGoBack()
+                updateRefreshAvailability(url)
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                swipeRefresh.isRefreshing = false
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
                 // Also fires for SPA navigations (history.pushState), which is how
                 // Instagram moves between screens.
                 backCallback.isEnabled = view.canGoBack()
+                updateRefreshAvailability(url)
             }
         }
 
@@ -108,7 +166,48 @@ class MainActivity : ComponentActivity() {
                 filePathCallback: ValueCallback<Array<Uri>>,
                 fileChooserParams: FileChooserParams,
             ): Boolean = fileChooser.show(filePathCallback, fileChooserParams)
+
+            override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+                showFullscreen(view, callback)
+            }
+
+            override fun onHideCustomView() {
+                hideFullscreen()
+            }
         }
+    }
+
+    /** Pull-to-refresh solo en la home (R9): en otras pantallas el gesto es de Instagram. */
+    private fun updateRefreshAvailability(url: String?) {
+        val uri = url?.let(Uri::parse)
+        swipeRefresh.isEnabled = uri != null && isInstagram(uri) && (uri.path.isNullOrEmpty() || uri.path == "/")
+    }
+
+    private fun showFullscreen(view: View, callback: WebChromeClient.CustomViewCallback) {
+        if (fullscreenView != null) {
+            callback.onCustomViewHidden()
+            return
+        }
+        fullscreenView = view
+        fullscreenCallback = callback
+        view.setBackgroundColor(android.graphics.Color.BLACK)
+        root.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        WindowCompat.getInsetsController(window, root).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
+        fullscreenBackCallback.isEnabled = true
+    }
+
+    private fun hideFullscreen() {
+        val view = fullscreenView ?: return
+        root.removeView(view)
+        fullscreenView = null
+        WindowCompat.getInsetsController(window, root).show(WindowInsetsCompat.Type.systemBars())
+        fullscreenBackCallback.isEnabled = false
+        // Tell the page it left fullscreen (only once, and only if it did not already know).
+        fullscreenCallback?.onCustomViewHidden()
+        fullscreenCallback = null
     }
 
     private fun isInstagram(url: Uri): Boolean =
@@ -125,11 +224,11 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Desde Android 15 la app se dibuja bajo las barras del sistema. Se aparta el
-     * WebView de la barra de estado, la de navegación, el recorte de la cámara y el
+     * contenido de la barra de estado, la de navegación, el recorte de la cámara y el
      * teclado, para que Instagram no quede tapado.
      */
-    private fun applySystemInsets(container: FrameLayout) {
-        ViewCompat.setOnApplyWindowInsetsListener(container) { view, insets ->
+    private fun applySystemInsets(content: FrameLayout) {
+        ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
                     WindowInsetsCompat.Type.displayCutout() or
@@ -140,9 +239,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun showUnsupported(container: FrameLayout) {
-        container.removeAllViews()
-        container.addView(
+    private fun showUnsupported() {
+        root.removeAllViews()
+        root.addView(
             TextView(this).apply {
                 setText(R.string.webview_unsupported)
                 gravity = Gravity.CENTER
@@ -174,5 +273,9 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         webView.destroy()
         super.onDestroy()
+    }
+
+    private companion object {
+        const val LOG_TAG = "ReelBlocker"
     }
 }
